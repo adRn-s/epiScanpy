@@ -64,6 +64,13 @@ def lsi(adata,
     random_state :
     
     """
+    warnings.warn(
+        "epi.pp.lsi() overlaps scverse-core SnapATAC2 (snapatac2.tl.spectral, "
+        "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
+        "active development is now focused on DNA methylation, multi-omics, and "
+        "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        FutureWarning,
+    )
     ## part 1 - TF-IDF
     if tf_idf_layer=='tf-idf' and (tf_idf_layer not in adata.layers.keys()):
         #add warning that 'tf-idf' was not computer and is getting computed with norm='L1' now

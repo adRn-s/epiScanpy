@@ -1,3 +1,4 @@
+import warnings
 import platform
 if platform.system() != "Windows":
     #Note pysam doesn't support Windows
@@ -40,6 +41,13 @@ if platform.system() != "Windows":
         AnnData object (also saved as h5ad if save argument is specified)
 
         """
+        warnings.warn(
+            "epi.ct.bld_mtx_fly() overlaps scverse-core SnapATAC2 (snapatac2.pp.import_fragments, "
+            "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
+            "active development is now focused on DNA methylation, multi-omics, and "
+            "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+            FutureWarning,
+        )
 
         print('loading barcodes')
         barcodes = sorted(pd.read_csv(tsv_file, sep='\t', header=None).loc[:, 3].unique().tolist())
@@ -311,6 +319,13 @@ def peak_mtx(fragments_file,
     Returns:
         AnnData object
     """
+    warnings.warn(
+        "epi.ct.peak_mtx() overlaps scverse-core SnapATAC2 (snapatac2.pp.make_peak_matrix, "
+        "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
+        "active development is now focused on DNA methylation, multi-omics, and "
+        "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        FutureWarning,
+    )
 
     # load peaks
     names = ["chr", "start", "stop"]
@@ -390,6 +405,13 @@ def gene_activity_mtx(fragments_file,
     Returns:
         AnnData object
     """
+    warnings.warn(
+        "epi.ct.gene_activity_mtx() overlaps scverse-core SnapATAC2 (snapatac2.pp.make_gene_matrix, "
+        "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
+        "active development is now focused on DNA methylation, multi-omics, and "
+        "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        FutureWarning,
+    )
 
     # load features from GTF file
     names = ["chr", "source", "type", "start", "stop", "score", "strand", "frame", "attribute"]
@@ -482,6 +504,13 @@ def window_mtx(fragments_file,
     Returns:
         AnnData object
     """
+    warnings.warn(
+        "epi.ct.window_mtx() overlaps scverse-core SnapATAC2 (snapatac2.pp.add_tile_matrix, "
+        "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
+        "active development is now focused on DNA methylation, multi-omics, and "
+        "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        FutureWarning,
+    )
 
     # create windows
     features = make_windows(window_size, chromosomes=species)

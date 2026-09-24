@@ -1,3 +1,4 @@
+import warnings
 import anndata as ad
 import pandas as pd
 import numpy as np
@@ -61,6 +62,13 @@ def kmeans(adata, num_clusters):
     Compute kmeans clustering using X_pca fits.
     random_state = 2019
     """
+    warnings.warn(
+        "epi.tl.kmeans() overlaps scverse-core SnapATAC2 (snapatac2.tl.kmeans, "
+        "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
+        "active development is now focused on DNA methylation, multi-omics, and "
+        "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        FutureWarning,
+    )
     kmeans = KMeans(n_clusters=num_clusters, random_state=2019).fit(adata.obsm['X_pca']) 
     adata.obs['kmeans'] = pd.Series(kmeans.labels_,index=adata.obs.index).astype('category')
 

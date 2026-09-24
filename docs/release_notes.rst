@@ -10,6 +10,17 @@
 .. role:: smaller
 
 
+Unreleased
+--------------------------------------
+
+Added ``FutureWarning`` deprecation notices to functions overlapping scverse-core
+`SnapATAC2 <https://snapatac2.scverse.org>`__ (count-matrix building, LSI, k-means,
+TSS enrichment, gene activity, motif enrichment/search). Functions remain fully
+functional; epiScanpy's active development now focuses on DNA methylation,
+multi-omics, and experimental-design (e.g. time-course) analyses SnapATAC2 does
+not cover.
+
+
 
 Version 0.2.0 :small:`August 7, 2020`
 --------------------------------------

@@ -1,3 +1,4 @@
+import warnings
 import platform
 if platform.system() != "Windows":
     #Note pysam doesn't support Windows
@@ -167,6 +168,13 @@ if platform.system() != "Windows":
         ------
         AnnData object (also saved as h5ad if save argument is specified)
         """
+        warnings.warn(
+            "epi.ct.bld_mtx_bed() overlaps scverse-core SnapATAC2 (snapatac2.pp.import_fragments + "
+            "snapatac2.pp.add_tile_matrix, https://snapatac2.scverse.org). It remains fully "
+            "functional; epiScanpy's active development is now focused on DNA methylation, "
+            "multi-omics, and experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+            FutureWarning,
+        )
         start = time.time()
         MOUSE = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10',  
                 '11', '12', '13', '14', '15', '16', '17', '18', '19','X', 'Y']

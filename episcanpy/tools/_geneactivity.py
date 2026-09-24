@@ -1,3 +1,4 @@
+import warnings
 import anndata as ad
 import numpy as np
 import pandas as pd
@@ -148,6 +149,13 @@ def geneactivity(adata,
 
 
     """
+    warnings.warn(
+        "epi.tl.geneactivity() overlaps scverse-core SnapATAC2 (snapatac2.pp.make_gene_matrix, "
+        "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
+        "active development is now focused on DNA methylation, multi-omics, and "
+        "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        FutureWarning,
+    )
     gtf = _read_gtf(gtf_file=gtf_file,
                     upstream=upstream,
                     feature_type=feature_type,

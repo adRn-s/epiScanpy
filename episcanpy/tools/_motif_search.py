@@ -1,3 +1,4 @@
+import warnings
 import multiprocessing
 from collections import defaultdict
 
@@ -94,6 +95,13 @@ def background_distribution(adata):
 
 
 def search_motifs(adata, tf_names, release="JASPAR2022", pseudocounts=1, threshold_fpr=1e-5, n_jobs=1):
+    warnings.warn(
+        "epi.tl.search_motifs() overlaps scverse-core SnapATAC2 (snapatac2.motif.PyDNAMotifScanner + "
+        "snapatac2.tl.motif_enrichment, https://snapatac2.scverse.org). It remains fully "
+        "functional; epiScanpy's active development is now focused on DNA methylation, "
+        "multi-omics, and experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        FutureWarning,
+    )
 
     # fetch motif data
     motifs = fetch_motifs(tf_names=tf_names, release=release)
