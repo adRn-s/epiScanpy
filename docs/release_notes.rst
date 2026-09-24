@@ -13,6 +13,12 @@
 Unreleased
 --------------------------------------
 
+Fixed ``ImportError: cannot import name 'read' from 'anndata'`` on anndata >= 0.11
+(GitHub issues #142, #140, #137). ``epi.read`` remains available as an alias of
+``read_h5ad``. Also replaced the removed ``scipy.stats.stats`` import path with
+``scipy.stats``. epiScanpy now imports cleanly on anndata 0.13 / numpy 2 / scipy 1.18
+as well as on anndata 0.10 / numpy 1.
+
 Added ``FutureWarning`` deprecation notices to functions overlapping scverse-core
 `SnapATAC2 <https://snapatac2.scverse.org>`__ (count-matrix building, LSI, k-means,
 TSS enrichment, gene activity, motif enrichment/search). Functions remain fully

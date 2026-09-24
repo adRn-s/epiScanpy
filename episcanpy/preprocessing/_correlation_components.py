@@ -9,7 +9,7 @@ import warnings
 from warnings import warn
 
 from scipy.sparse import issparse
-from scipy.stats.stats import pearsonr, spearmanr
+from scipy.stats import pearsonr, spearmanr
 
 def _correlation(adata, variable, component, use_rep, method):
     x = adata.obsm[use_rep][:,component-1]

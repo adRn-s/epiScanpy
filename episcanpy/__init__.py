@@ -33,14 +33,17 @@ from .preprocessing._load_matrix import read_h5 as read_h5_atac
 
 # read functions from AnnData
 from anndata import AnnData
-from anndata import read
 
-import anndata
+from importlib.metadata import version as _pkg_version
 
-if Version(anndata.__version__) < Version("0.11.0rc2"):
+if Version(_pkg_version("anndata")) < Version("0.11.0rc2"):
     from anndata import read_h5ad, read_csv, read_excel, read_hdf, read_loom, read_mtx, read_text, read_umi_tools
 else:
     from anndata.io import read_h5ad, read_csv, read_excel, read_hdf, read_loom, read_mtx, read_text, read_umi_tools
+
+# ponytail: `anndata.read` was removed in anndata 0.11; keep `epi.read` working as
+# the h5ad reader it always aliased. Drop this alias at the next major version.
+read = read_h5ad
 
 
 # import multidata information
