@@ -7,6 +7,8 @@ EpiScanpy – Epigenomics single cell analysis in python
 EpiScanpy paper is now accessible on `Nature Communications <https://www.nature.com/articles/s41467-021-25131-3>`__. For more information on how to use the package, more information are available on the `website <https://colomemaria.github.io/episcanpy_doc>`__. 
 
 
+**Scope note:** EpiScanpy's DNA methylation, multi-omics, and experimental-design tooling (paired ATAC/methylation analysis, time-course-ready workflows) is under active development. For ATAC-only pipelines needing large-scale preprocessing, peak calling, or network analysis, consider `SnapATAC2 <https://snapatac2.scverse.org>`__, the scverse-core ATAC-seq toolkit. Several EpiScanpy ATAC functions that overlap SnapATAC2 now emit a ``FutureWarning`` naming the SnapATAC2 equivalent; they remain fully functional.
+
 .. start-badges
 
 .. list-table::
