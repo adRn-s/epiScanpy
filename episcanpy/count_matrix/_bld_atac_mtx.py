@@ -50,7 +50,7 @@ if platform.system() != "Windows":
         )
 
         print('loading barcodes')
-        barcodes = sorted(pd.read_csv(tsv_file, sep='\t', header=None).loc[:, 3].unique().tolist())
+        barcodes = sorted(pd.read_csv(tsv_file, sep='\t', header=None, comment='#').loc[:, 3].unique().tolist())
 
         # barcodes
         nb_barcodes = len(barcodes)
