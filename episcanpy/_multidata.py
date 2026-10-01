@@ -130,6 +130,7 @@ def read_multidata(input_folder):
     """
     read all the files in input_folder and return a multidata_object
     """
+    from . import read_h5ad
     path = input_folder.rstrip('/')+'/'
     # find what is in the folder: 
     filestoload = [f for f in listdir(input_folder) if isfile(join(input_folder, f))]
@@ -154,7 +155,7 @@ def read_multidata(input_folder):
     dict_of_anndata = {}
     for adata_key in h5ad_files:
         # there will be a problem if the omic key contains a _ in its name
-        dict_of_anndata[adata_key.rstrip('.h5ad').split('_')[-1]] = ad.read(adata_key)
+        dict_of_anndata[adata_key.rstrip('.h5ad').split('_')[-1]] = read_h5ad(adata_key)
         
     # make the multidata object
     multi = MultiData(anndata=[dict_of_anndata[omic] for omic in order_file], omic_key=order_file)
