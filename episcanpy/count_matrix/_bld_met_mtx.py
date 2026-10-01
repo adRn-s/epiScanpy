@@ -59,8 +59,8 @@ def methylation_level(reduced_cyt, feature, chromosome, threshold=1):
             # this.
             k = i+1
             while k < len(cytosines) and cytosines[k][0] <= feature[c][j][1]:
-                meth_reads += cytosines[i][-2] # meth cyt read
-                tot_reads += cytosines[i][-1] # tot cyt read
+                meth_reads += cytosines[k][-2] # meth cyt read
+                tot_reads += cytosines[k][-1] # tot cyt read
                 nb_cyt += 1  # nb of cyt
                 k += 1
             ## actually, to write sparse matrix I need a list, not a dictionary
@@ -561,8 +561,9 @@ def build_count_mtx(cells, annotation, path="", output_file=None, writing_option
             return()
     for cell in cells[1:]:
         #verbosity
-        print(i, cell)
-        i += 1
+        if verbosity == True:
+            print(i, cell)
+            i += 1
         
         # read the file to extract cytosines in the right context
         if meth_context == 'CG':

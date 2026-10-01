@@ -53,6 +53,24 @@ def test_methylation_build_and_load(tmp_path):
     assert a.uns["omic"] == "methylation"
 
 
+def test_methylation_bin_with_multiple_cytosines(tmp_path):
+    # 2nd+ cytosine in a bin must contribute its own counts, not the 1st's
+    (tmp_path / "cell1.txt").write_text(
+        "1\t120\t+\tCGG\t1\t2\t1\n"
+        "1\t130\t+\tCGG\t3\t4\t1\n"
+    )
+    (tmp_path / "cell2.txt").write_text("1\t120\t+\tCGG\t1\t1\t1\n")
+    out = tmp_path / "mtx.tsv"
+    epi.ct.build_count_mtx(
+        ["cell1.txt", "cell2.txt"], {"1": [[100, 200]]},
+        path=str(tmp_path) + "/", output_file=str(out),
+        writing_option="w", meth_context="CG", verbosity=False,
+    )
+    a = epi.ct.load_met_noimput("mtx.tsv", path=str(tmp_path) + "/")
+    assert a.shape == (2, 1)
+    np.testing.assert_allclose(np.asarray(a.X, dtype=float), [[4 / 7], [0.5]], atol=1e-3)
+
+
 def test_multidata_roundtrip(tmp_path):
     atac = _adata(4, list("abcd"))
     met = _adata(2, ["w1", "w2"], offset=100)
