@@ -169,10 +169,9 @@ if platform.system() != "Windows":
         AnnData object (also saved as h5ad if save argument is specified)
         """
         warnings.warn(
-            "epi.ct.bld_mtx_bed() overlaps scverse-core SnapATAC2 (snapatac2.pp.import_fragments + "
-            "snapatac2.pp.add_tile_matrix, https://snapatac2.scverse.org). It remains fully "
-            "functional; epiScanpy's active development is now focused on DNA methylation, "
-            "multi-omics, and experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+            "epi.ct.bld_mtx_bed() overlaps scverse-core SnapATAC2 "
+            "(snapatac2.pp.import_fragments + snapatac2.pp.add_tile_matrix, "
+            "https://snapatac2.scverse.org). It remains fully functional.",
             FutureWarning,
         )
         start = time.time()

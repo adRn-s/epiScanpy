@@ -72,10 +72,9 @@ def tss_enrichment(adata,
         None
     """
     warnings.warn(
-        "epi.pp.tss_enrichment() overlaps scverse-core SnapATAC2 (snapatac2.metrics.tsse, "
-        "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
-        "active development is now focused on DNA methylation, multi-omics, and "
-        "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        "epi.pp.tss_enrichment() overlaps scverse-core SnapATAC2 "
+        "(snapatac2.metrics.tsse, https://snapatac2.scverse.org). It remains "
+        "fully functional.",
         FutureWarning,
     )
 

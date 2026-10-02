@@ -22,9 +22,7 @@ as well as on anndata 0.10 / numpy 1.
 Added ``FutureWarning`` deprecation notices to functions overlapping scverse-core
 `SnapATAC2 <https://snapatac2.scverse.org>`__ (count-matrix building, LSI, k-means,
 TSS enrichment, gene activity, motif enrichment/search). Functions remain fully
-functional; epiScanpy's active development now focuses on DNA methylation,
-multi-omics, and experimental-design (e.g. time-course) analyses SnapATAC2 does
-not cover.
+functional.
 
 Added ``FutureWarning`` deprecation notices to 8 functions in
 ``episcanpy.count_matrix._bld_met_mtx`` with no callers anywhere in the

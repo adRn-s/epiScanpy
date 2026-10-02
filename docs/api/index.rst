@@ -84,7 +84,7 @@ Preprocessing: PP
 Deprecated (see SnapATAC2)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The following functions overlap scverse-core `SnapATAC2 <https://snapatac2.scverse.org>`__ and now emit a ``FutureWarning`` naming the SnapATAC2 equivalent. They remain functional; EpiScanpy's own development is focused on DNA methylation, multi-omics, and experimental-design (e.g. time-course) analyses.
+The following functions overlap scverse-core `SnapATAC2 <https://snapatac2.scverse.org>`__ and now emit a ``FutureWarning`` naming the SnapATAC2 equivalent. They remain fully functional.
 
 .. autosummary::
    :toctree: .

@@ -42,10 +42,9 @@ if platform.system() != "Windows":
 
         """
         warnings.warn(
-            "epi.ct.bld_mtx_fly() overlaps scverse-core SnapATAC2 (snapatac2.pp.import_fragments, "
-            "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
-            "active development is now focused on DNA methylation, multi-omics, and "
-            "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+            "epi.ct.bld_mtx_fly() overlaps scverse-core SnapATAC2 "
+            "(snapatac2.pp.import_fragments, https://snapatac2.scverse.org). "
+            "It remains fully functional.",
             FutureWarning,
         )
 
@@ -320,10 +319,9 @@ def peak_mtx(fragments_file,
         AnnData object
     """
     warnings.warn(
-        "epi.ct.peak_mtx() overlaps scverse-core SnapATAC2 (snapatac2.pp.make_peak_matrix, "
-        "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
-        "active development is now focused on DNA methylation, multi-omics, and "
-        "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        "epi.ct.peak_mtx() overlaps scverse-core SnapATAC2 "
+        "(snapatac2.pp.make_peak_matrix, https://snapatac2.scverse.org). It "
+        "remains fully functional.",
         FutureWarning,
     )
 
@@ -406,10 +404,9 @@ def gene_activity_mtx(fragments_file,
         AnnData object
     """
     warnings.warn(
-        "epi.ct.gene_activity_mtx() overlaps scverse-core SnapATAC2 (snapatac2.pp.make_gene_matrix, "
-        "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
-        "active development is now focused on DNA methylation, multi-omics, and "
-        "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        "epi.ct.gene_activity_mtx() overlaps scverse-core SnapATAC2 "
+        "(snapatac2.pp.make_gene_matrix, https://snapatac2.scverse.org). It "
+        "remains fully functional.",
         FutureWarning,
     )
 
@@ -505,10 +502,9 @@ def window_mtx(fragments_file,
         AnnData object
     """
     warnings.warn(
-        "epi.ct.window_mtx() overlaps scverse-core SnapATAC2 (snapatac2.pp.add_tile_matrix, "
-        "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
-        "active development is now focused on DNA methylation, multi-omics, and "
-        "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        "epi.ct.window_mtx() overlaps scverse-core SnapATAC2 "
+        "(snapatac2.pp.add_tile_matrix, https://snapatac2.scverse.org). It "
+        "remains fully functional.",
         FutureWarning,
     )
 

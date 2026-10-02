@@ -64,9 +64,7 @@ def kmeans(adata, num_clusters):
     """
     warnings.warn(
         "epi.tl.kmeans() overlaps scverse-core SnapATAC2 (snapatac2.tl.kmeans, "
-        "https://snapatac2.scverse.org). It remains fully functional; epiScanpy's "
-        "active development is now focused on DNA methylation, multi-omics, and "
-        "experimental-design (e.g. time-course) analyses SnapATAC2 does not cover.",
+        "https://snapatac2.scverse.org). It remains fully functional.",
         FutureWarning,
     )
     kmeans = KMeans(n_clusters=num_clusters, random_state=2019).fit(adata.obsm['X_pca']) 
