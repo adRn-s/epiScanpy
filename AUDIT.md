@@ -265,6 +265,33 @@ No secondary citations found in this audit (would require Google Scholar API or 
    - Extract any valuable work; consider merge or archive
    - Document decision + rationale in commit message
 
+## Dead-Code Removal Plan (Future Release, Not Current Sprint)
+
+`episcanpy/count_matrix/_bld_met_mtx.py` contains 8 functions unreachable from
+any public entry point: neither `episcanpy.count_matrix.__init__` nor
+`episcanpy.api.ct` import them (the import line listing them is commented out).
+Confirmed by call-graph analysis from the only live entry point
+(`build_count_mtx`): `write_not_sparse_meth`, `extract_methylation`,
+`extract_feature_names`, `read_meth_file`, `filter_and_average_features`,
+`filter_and_average_features_chrm`, `prep_methlevels`, `make_list`.
+
+Each now emits a `FutureWarning` on call (added this sprint) pointing here.
+They remain fully functional in the meantime — this is a deprecation notice,
+not a removal.
+
+**Plan:**
+- Removal target: next minor release **after** the one currently in progress
+  (not this release — give downstream scripts that import `_bld_met_mtx`
+  directly, bypassing the package's public API, one release cycle of warning).
+- Before removal, grep MPI-IE downstream repos (BigRedButton,
+  nanoporeReads_dataTransfer, ATACofthesnake) for direct imports of these
+  8 names to confirm no internal caller depends on them.
+- `extract_feature_names` has a known latent ordering bug (iterates
+  `sorted(feature.keys())` while `extract_methylation`'s call to
+  `methylation_level` iterates `feature.keys()` insertion order — mismatched
+  column labels if chromosome dict insertion order isn't already sorted).
+  Not worth fixing given removal is already planned; do not backport the fix.
+
 ---
 
 ## References

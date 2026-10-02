@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 
 # chromosomes for 2 principal species. If you work with another genome
@@ -81,6 +83,13 @@ def write_not_sparse_meth(meth_to_write, name_file, writing_option='a', feature_
     Parameters
     ----------
     """
+    warnings.warn(
+        "epi.ct._bld_met_mtx.write_not_sparse_meth() is unreachable from the public "
+        "API (not re-exported by episcanpy.count_matrix/episcanpy.api.ct) and is "
+        "scheduled for removal in a future release (see AUDIT.md). It remains "
+        "fully functional for now.",
+        FutureWarning,
+    )
     with open(name_file, writing_option) as file_to_write:
         if writing_option == 'w':
             file_to_write.write('%sparse matrix of methylation levels +1\n')
@@ -115,6 +124,13 @@ def extract_methylation(sample_name, feature, meth_type=None, path='', #head=HEA
     path: path of the to access the file of the sample you want to read. 
     cell_names: the list of cells you want to put as annotation at the beginning of your file
     """
+    warnings.warn(
+        "epi.ct._bld_met_mtx.extract_methylation() is unreachable from the public "
+        "API (not re-exported by episcanpy.count_matrix/episcanpy.api.ct) and is "
+        "scheduled for removal in a future release (see AUDIT.md). It remains "
+        "fully functional for now.",
+        FutureWarning,
+    )
     #old parameter
     #head: if there is header that you don't want to read. An annotation in the
     #file you are reading. The default value is the Methylpy/Ecker header
@@ -161,6 +177,13 @@ def extract_methylation(sample_name, feature, meth_type=None, path='', #head=HEA
 
 ## When I am making the feature names while generating features I should add the chromosome info.
 def extract_feature_names(feature):
+    warnings.warn(
+        "epi.ct._bld_met_mtx.extract_feature_names() is unreachable from the public "
+        "API (not re-exported by episcanpy.count_matrix/episcanpy.api.ct) and is "
+        "scheduled for removal in a future release (see AUDIT.md). It remains "
+        "fully functional for now.",
+        FutureWarning,
+    )
     bin_names = []
     for c in sorted(feature.keys()):
         bin_names += [x[-1] for x in feature[c]]
@@ -241,6 +264,13 @@ def read_meth_file(sample_name, path, chromosome, chrom=0, pos=1, met=4, unmet=5
     chromosome: chromosomes if the species you are considering. default value
         is the human genome (including mitochondrial and sexual chromosomes)
     """
+    warnings.warn(
+        "epi.ct._bld_met_mtx.read_meth_file() is unreachable from the public API "
+        "(not re-exported by episcanpy.count_matrix/episcanpy.api.ct) and is "
+        "scheduled for removal in a future release (see AUDIT.md). It remains "
+        "fully functional for now.",
+        FutureWarning,
+    )
     reduced_cyt = {key: [] for key in chromosome} # to store cyt for each chrom (intermed output)
     with open(path+sample_name) as sample:
         for line in sample:
@@ -268,6 +298,13 @@ def filter_and_average_features(methylation_feature, feature, cell_name = '', sp
     average:    the type of average you want ('general', 'average', anything else mean
     no average done)
     """
+    warnings.warn(
+        "epi.ct._bld_met_mtx.filter_and_average_features() is unreachable from the "
+        "public API (not re-exported by episcanpy.count_matrix/episcanpy.api.ct) "
+        "and is scheduled for removal in a future release (see AUDIT.md). It "
+        "remains fully functional for now.",
+        FutureWarning,
+    )
     final_output = [cell_name]
     list_methylation = make_list(methylation_feature)
     if split==True:
@@ -330,6 +367,13 @@ def filter_and_average_features_chrm(methylation_feature, feature, cell_name = '
     average:    the type of average you want ('general', 'average', anything else mean
     no average done)
     """
+    warnings.warn(
+        "epi.ct._bld_met_mtx.filter_and_average_features_chrm() is unreachable from "
+        "the public API (not re-exported by episcanpy.count_matrix/episcanpy.api.ct) "
+        "and is scheduled for removal in a future release (see AUDIT.md). It "
+        "remains fully functional for now.",
+        FutureWarning,
+    )
     final_output = [cell_name]
     for chrm in methylation_feature.keys():
         list_methylation = [x for x in methylation_feature[chrm]]
@@ -382,6 +426,13 @@ def prep_methlevels(methylation_feature, name_cell, threshold=1):
     Parameters
     ----------
     """
+    warnings.warn(
+        "epi.ct._bld_met_mtx.prep_methlevels() is unreachable from the public API "
+        "(not re-exported by episcanpy.count_matrix/episcanpy.api.ct) and is "
+        "scheduled for removal in a future release (see AUDIT.md). It remains "
+        "fully functional for now.",
+        FutureWarning,
+    )
     output_list = [name_cell]
     for element in make_list(methylation_feature):
         if element[2] >= threshold:
@@ -421,6 +472,13 @@ def make_list(dico):
     Make information stored in  dictionary with chromosomes as key
     into one list. (lost of chromosomal information)
     """
+    warnings.warn(
+        "epi.ct._bld_met_mtx.make_list() is unreachable from the public API (not "
+        "re-exported by episcanpy.count_matrix/episcanpy.api.ct) and is scheduled "
+        "for removal in a future release (see AUDIT.md). It remains fully "
+        "functional for now.",
+        FutureWarning,
+    )
     final_list = []
     for c in sorted(dico.keys()):
         final_list += dico[c]
