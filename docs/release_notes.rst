@@ -27,8 +27,8 @@ multi-omics, and experimental-design (e.g. time-course) analyses SnapATAC2 does
 not cover.
 
 Added ``FutureWarning`` deprecation notices to 8 functions in
-``episcanpy.count_matrix._bld_met_mtx`` that are unreachable from the public
-API (``write_not_sparse_meth``, ``extract_methylation``,
+``episcanpy.count_matrix._bld_met_mtx`` with no callers anywhere in the
+codebase — dead code (``write_not_sparse_meth``, ``extract_methylation``,
 ``extract_feature_names``, ``read_meth_file``, ``filter_and_average_features``,
 ``filter_and_average_features_chrm``, ``prep_methlevels``, ``make_list``).
 Removal planned for a future release; see ``AUDIT.md`` for the plan.
