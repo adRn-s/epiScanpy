@@ -165,7 +165,7 @@ def read_multidata(input_folder):
         if "_paired.csv" in file_name:
             multi.paired = pd.read_csv(file_name, header=None).iloc[0,:].tolist()
         elif "omic_label.csv" in file_name:
-            multi.paired = pd.read_csv(file_name, header=None).iloc[0,:].tolist()
+            multi.omic_label = pd.read_csv(file_name, header=None).iloc[0,:].tolist()
         else:
             multi.uns[file_name] = pd.read_csv(file_name, header=None).iloc[0,:].tolist()
     

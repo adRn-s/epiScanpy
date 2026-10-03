@@ -27,7 +27,7 @@ def load_met_noimput(matrix_file, path='', save=False):
             matrix.append(line[1:])
             cell_names.append(line[0])
 
-    matrix = np.array(matrix)
+    matrix = np.array(matrix, dtype=float)
     
     if feature_names != []:
         adata = ad.AnnData(matrix, obs=pd.DataFrame(index=cell_names),  var=pd.DataFrame(index=feature_names))
@@ -87,7 +87,7 @@ def imputation_met(adata, number_cell_covered=10, imputation_value='mean', save=
     adata2 = adata[:, adata.var['coverage_feature']>=number_cell_covered].copy()
 
     for index in range(len(adata2.var_names.tolist())):
-        adata2.X[:,index] = np.nan_to_num(adata2.X[:,index], nan=adata2.var['mean_feature_methylation'][index])
+        adata2.X[:,index] = np.nan_to_num(adata2.X[:,index], nan=adata2.var['mean_feature_methylation'].iloc[index])
 
 
     if save!= None:
