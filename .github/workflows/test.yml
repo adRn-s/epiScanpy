@@ -1,0 +1,47 @@
+name: tests
+
+on:
+  push:
+    branches: [ upcoming ]
+  pull_request:
+    branches: [ upcoming ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        anndata: ["0.10.9", "latest"]
+        numpy: ["1", "2"]
+        exclude:
+          # numpy 1.x has no wheel for 3.13; building from sdist is slow/flaky in CI
+          - python-version: "3.13"
+            numpy: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package + test deps
+        run: |
+          uv venv --python ${{ matrix.python-version }}
+          uv pip install -e ".[test]"
+          if [ "${{ matrix.numpy }}" = "1" ]; then
+            uv pip install "numpy<2"
+          else
+            uv pip install "numpy>=2"
+          fi
+          if [ "${{ matrix.anndata }}" = "latest" ]; then
+            uv pip install -U anndata
+          else
+            uv pip install "anndata==${{ matrix.anndata }}"
+          fi
+
+      - name: Run tests
+        run: uv run pytest tests/ -q
