@@ -84,7 +84,8 @@ def imputation_met(adata, number_cell_covered=10, imputation_value='mean', save=
     adata.var['coverage_feature'] = [length2 - np.isnan(line).sum() for line in adata.X.T]
     adata.var['mean_feature_methylation'] = [np.nansum(line)/length2 for line in adata.X.T]
 
-    adata2 = adata[:, adata.var['coverage_feature']>=number_cell_covered].copy()
+    mask = (adata.var['coverage_feature'] >= number_cell_covered).to_numpy()
+    adata2 = adata[:, mask].copy()
 
     for index in range(len(adata2.var_names.tolist())):
         adata2.X[:,index] = np.nan_to_num(adata2.X[:,index], nan=adata2.var['mean_feature_methylation'].iloc[index])
@@ -93,7 +94,9 @@ def imputation_met(adata, number_cell_covered=10, imputation_value='mean', save=
     if save!= None:
         adata2.write(save.rstrip('.h5ad')+'.h5ad')
     if copy==False:
-        adata = adata2.copy()
+        adata._inplace_subset_var(mask)
+        adata.X[:] = adata2.X
+        adata.var['mean_feature_methylation'] = adata2.var['mean_feature_methylation']
     else:
         return(adata2)
 
@@ -119,26 +122,24 @@ def readandimputematrix(file_name, min_coverage=1):
     with open(file_name) as f:
         file = f.readlines()
 
-    # separate annotation from data    
-    head_var = file[0]
-    head_var = head_var.split('\t')
-    # Then, extract the sample names
+    # Each line: cell_name \t val1 \t val2 \t ... \t valN (no header row)
     sample_names = []
     data_raw = []
-    for l in file[1:]:
-        l = l.split('\t')
+    for l in file:
+        l = l.rstrip('\n').split('\t')
         sample_names.append(l[0])
         data_raw.append(l[1:])
 
-    # clear memory of useless variables 
     del file
-    
+
+    n_features = len(data_raw[0])
+
     ##########################################
-    # now, removing empty columns
+    # now, removing empty/low-coverage columns
     empties = []
     partial = []
-    full =  []
-    for index in range(1, len(data_raw[0])):
+    full = []
+    for index in range(n_features):
         column = [element[index] for element in data_raw]
         if len(list(set(column))) == 1:
             empties.append(index)
@@ -146,15 +147,14 @@ def readandimputematrix(file_name, min_coverage=1):
             partial.append(index)
         else:
             full.append(index)
-         
+
     ##########################################
     intermed_matrix = []
     name_windows_covered = []
-    # let's remove the compltetly uninformative columns
-    for index in range(1, len(head_var[1:])):
+    for index in range(n_features):
         if index in full:
             intermed_matrix.append([element[index] for element in data_raw])
-            name_windows_covered.append(head_var[index])
+            name_windows_covered.append(str(index))
 
     ########################################
     # imputing values.
@@ -162,16 +162,16 @@ def readandimputematrix(file_name, min_coverage=1):
     for row in intermed_matrix:
         imputed_row = []
         if "nan" in row:
-            mean = np.mean([float(e)  for e in row if e != "nan"])
+            mean = np.mean([float(e) for e in row if e != "nan"])
             for element in row:
                 if element == "nan":
-                    imputed_row.append(str(mean))
-                else: 
-                    imputed_row.append(element)
+                    imputed_row.append(mean)
+                else:
+                    imputed_row.append(float(element))
             imputed_matrix.append(imputed_row)
         else:
-            imputed_matrix.append(row)
+            imputed_matrix.append([float(e) for e in row])
 
-    imputed_matrix = np.matrix(imputed_matrix).transpose()
+    imputed_matrix = np.array(imputed_matrix, dtype=float).transpose()
     return(ad.AnnData(imputed_matrix, obs=pd.DataFrame(index=sample_names), var=pd.DataFrame(index=name_windows_covered)))
     #return(imputed_matrix, sample_names, name_windows_covered)

@@ -129,3 +129,102 @@ def test_multidata_paired_atac_methylation_roundtrip(tmp_path):
     np.testing.assert_array_equal(loaded.omic["met"].X, met.X)
     assert list(loaded.omic["atac"].obs_names) == list(atac.obs_names)
     assert list(loaded.omic["met"].var_names) == list(met.var_names)
+
+
+def test_imputation_met_inplace_default(tmp_path):
+    """imputation_met(copy=False) (the default) must mutate adata in place.
+
+    Regression test: copy=False previously reassigned a local variable only,
+    silently leaving the caller's object completely unchanged (no error).
+    """
+    import anndata as ad
+    import pandas as pd
+
+    X = np.array([[1.0, np.nan, 3.0], [4.0, 5.0, np.nan], [7.0, 8.0, 9.0]])
+
+    a = ad.AnnData(X.copy(), obs=pd.DataFrame(index=["c1", "c2", "c3"]),
+                   var=pd.DataFrame(index=["f1", "f2", "f3"]))
+    a.uns["omic"] = "methylation"
+    ret = epi.pp.imputation_met(a, number_cell_covered=1, copy=False)
+    assert ret is None, "copy=False should not return a new object"
+    assert not np.isnan(a.X).any(), "copy=False should impute the caller's adata in place"
+
+    b = ad.AnnData(X.copy(), obs=pd.DataFrame(index=["c1", "c2", "c3"]),
+                   var=pd.DataFrame(index=["f1", "f2", "f3"]))
+    b.uns["omic"] = "methylation"
+    out = epi.pp.imputation_met(b, number_cell_covered=1, copy=True)
+    assert out is not None and not np.isnan(out.X).any()
+    assert np.isnan(b.X).any(), "copy=True must not mutate the original"
+
+
+def test_readandimputematrix_roundtrip(tmp_path):
+    """readandimputematrix() must parse build_count_mtx's header-less output.
+
+    Regression test: the function previously treated the first data line as
+    a header row (real output has none), dropping one cell and misaligning
+    feature indices, and returned a string-dtype matrix instead of float.
+    """
+    files, _ = _write_cytosine_files(tmp_path, n_bins=15, cells_per_group=3)
+    features = {"1": [[i * 100, (i + 1) * 100] for i in range(15)]}
+    out = tmp_path / "meth.tsv"
+    epi.ct.build_count_mtx(
+        files, features,
+        path=str(tmp_path) + "/",
+        output_file=str(out),
+        writing_option="w",
+        meth_context="CG",
+        verbosity=False,
+    )
+
+    adata = epi.pp.readandimputematrix(str(out), min_coverage=1)
+
+    assert adata.shape[0] == len(files), "every cell line must be read, none treated as a header"
+    assert adata.X.dtype in (float, np.float64, np.float32)
+    assert np.isnan(adata.X).sum() == 0, "all missing values must be mean-imputed"
+    assert set(adata.obs_names) == set(files)
+
+
+def test_hc_clustering_recovers_planted_signal(tmp_path):
+    """Hierarchical clustering (epi.tl.hc) should separate two distinct groups."""
+    files, truth = _write_cytosine_files(tmp_path, n_bins=50, cells_per_group=8)
+    features = {"1": [[i * 100, (i + 1) * 100] for i in range(50)]}
+    out = tmp_path / "meth.tsv"
+    epi.ct.build_count_mtx(
+        files, features,
+        path=str(tmp_path) + "/",
+        output_file=str(out),
+        writing_option="w",
+        meth_context="CG",
+        verbosity=False,
+    )
+    adata = epi.ct.load_met_noimput("meth.tsv", path=str(tmp_path) + "/")
+    imputed = epi.pp.imputation_met(adata, number_cell_covered=3, copy=True)
+    epi.pp.pca(imputed, n_comps=5)
+
+    epi.tl.hc(imputed, num_clusters=2)
+    assert "hc" in imputed.obs.columns
+
+    imputed.obs["truth"] = [str(t) for t in truth]
+    ari = epi.tl.ARI(imputed, "hc", "truth")
+    assert ari > 0.5, f"Planted signal not recovered by hc: ARI={ari:.3f}"
+
+
+def test_clustering_metrics_AMI_homogeneity():
+    """AMI and homogeneity must score 1.0 for identical labels, low for shuffled."""
+    import anndata as ad
+    import pandas as pd
+
+    labels = ["a", "a", "a", "a", "b", "b", "b", "b"]
+    shuffled = ["a", "b", "a", "b", "a", "b", "a", "b"]
+
+    a = ad.AnnData(
+        np.zeros((8, 1)),
+        obs=pd.DataFrame({"truth": labels, "same": labels, "shuffled": shuffled},
+                          index=[f"c{i}" for i in range(8)]),
+    )
+
+    assert epi.tl.AMI(a, "truth", "same") == pytest.approx(1.0)
+    assert epi.tl.homogeneity(a, "truth", "same") == pytest.approx(1.0)
+
+    assert epi.tl.AMI(a, "truth", "shuffled") < 0.5
+    assert epi.tl.homogeneity(a, "truth", "shuffled") < 0.5
