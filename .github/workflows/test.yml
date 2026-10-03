@@ -31,7 +31,9 @@ jobs:
           uv venv --python ${{ matrix.python-version }}
           uv pip install -e ".[test]"
           if [ "${{ matrix.numpy }}" = "1" ]; then
-            uv pip install "numpy<2"
+            # base install resolves anndata-latest first (via scanpy),
+            # which pulls zarr>=3; zarr>=3 needs numpy>=2's StringDType
+            uv pip install "numpy<2" "zarr<3"
           else
             uv pip install "numpy>=2"
           fi
