@@ -25,8 +25,6 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@v3
-        with:
-          python-version: ${{ matrix.python-version }}
 
       - name: Install package + test deps
         run: |
@@ -40,7 +38,9 @@ jobs:
           if [ "${{ matrix.anndata }}" = "latest" ]; then
             uv pip install -U anndata
           else
-            uv pip install "anndata==${{ matrix.anndata }}"
+            # anndata 0.10.9's h5py writer can't serialize pandas>=2.3's
+            # StringArray-backed index; cap pandas when pinning old anndata
+            uv pip install "anndata==${{ matrix.anndata }}" "pandas<2.3"
           fi
 
       - name: Run tests
