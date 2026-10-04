@@ -1,5 +1,5 @@
 .DS_Store
-notes/*.md
+notes # symlink
 docs/_build
 docs/api/episcanpy.api.*.rst
 docs/api/episcanpy.*.rst
