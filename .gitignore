@@ -1,5 +1,5 @@
 .DS_Store
-*.md
+notes/*.md
 docs/_build
 docs/api/episcanpy.api.*.rst
 docs/api/episcanpy.*.rst
