@@ -13,6 +13,11 @@
 Unreleased
 --------------------------------------
 
+Added ``epi.RegionSet`` (4a.2): genomic intervals with BED coordinates (0-based,
+half-open) and ``overlap``, ``intersect``, ``extend``, ``from_bed``,
+``from_var_names``, ``from_points`` (CpG sites, with an explicit 0/1-based flag).
+SnapATAC2 has no region-overlap API, so this is own code (numpy only).
+
 Fixed ``ImportError: cannot import name 'read' from 'anndata'`` on anndata >= 0.11
 (GitHub issues #142, #140, #137). ``epi.read`` remains available as an alias of
 ``read_h5ad``. Also replaced the removed ``scipy.stats.stats`` import path with

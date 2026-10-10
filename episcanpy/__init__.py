@@ -48,6 +48,7 @@ read = read_h5ad
 
 # import multidata information
 from ._multidata import MultiData, read_multidata
+from ._regions import RegionSet
 
 # import settings for plots 
 import scanpy as sc
