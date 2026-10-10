@@ -38,6 +38,9 @@ unchanged. Methylation matrices built from BED features before this release can
 differ slightly (about 1% of bins on a synthetic cell); rebuild them to get the
 corrected values.
 
+Fixed ``load_features_gtf`` returning no features (or integer chromosome keys) for a GTF whose
+chromosome names are all numeric: ``seqname`` is now always read as text.
+
 Added ``FutureWarning`` deprecation notices to functions overlapping scverse-core
 `SnapATAC2 <https://snapatac2.scverse.org>`__ (count-matrix building, LSI, k-means,
 TSS enrichment, gene activity, motif enrichment/search). Functions remain fully

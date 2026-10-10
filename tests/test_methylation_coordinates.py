@@ -50,3 +50,18 @@ def test_make_windows_stay_one_based_closed():
     # cytosines at 1 and 100 are the first window's first and last base
     cyt = {"1": [_cyt(1, 10), _cyt(100, 10), _cyt(101, 0)]}
     assert _level(windows, cyt)[0] == format(20 / 21, ".3f")
+
+
+def test_gtf_with_only_numeric_chromosomes_keeps_string_keys(tmp_path):
+    from episcanpy.count_matrix._features import load_features_gtf
+
+    gtf = tmp_path / "f.gtf"
+    gtf.write_text(
+        '1\tsrc\texon\t101\t200\t.\t+\t.\tgene_id "g"; transcript_id "t";\n'
+        '2\tsrc\texon\t5\t50\t.\t+\t.\tgene_id "h"; transcript_id "u";\n'
+    )
+    assert list(load_features_gtf(str(gtf))) == ["1", "2"]  # were ints 1, 2
+    only_one = load_features_gtf(str(gtf), chromosomes=["1"])  # was {}
+    assert only_one == {"1": [[101, 200, "exon_src_0"]]}
+    # the keys must work with the str chromosome names the methylation code uses
+    assert _level(only_one) == ["0.000"]
