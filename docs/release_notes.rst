@@ -30,6 +30,12 @@ prefixed with ``"<omic_key>:"`` so identical barcodes from different cells
 cannot merge; ``paired=True`` modalities keep their obs names. Per-modality
 pairing flags are stored in ``mdata.uns["paired"]``.
 
+**Breaking (new line, not the ``legacy_compat`` release):** requires Python >= 3.12,
+numpy >= 2 and anndata >= 0.11.4. ``mudata`` (>= 0.3.10) and ``snapatac2`` (>= 2.9.0)
+are now hard dependencies. Python 3.10/3.11, numpy 1 and anndata 0.10 users should
+stay on the ``legacy_compat`` release. CI now tests Python 3.12/3.13 against
+anndata 0.11.4 (the floor) and the latest anndata.
+
 Added ``FutureWarning`` deprecation notices to 8 functions in
 ``episcanpy.count_matrix._bld_met_mtx`` with no callers anywhere in the
 codebase — dead code (``write_not_sparse_meth``, ``extract_methylation``,

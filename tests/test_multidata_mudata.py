@@ -5,8 +5,6 @@ import pytest
 
 import episcanpy as epi
 
-pytest.importorskip("mudata")
-
 
 def _adata(obs, var, offset=0.0):
     return ad.AnnData(

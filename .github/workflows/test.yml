@@ -12,13 +12,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
-        anndata: ["0.10.9", "latest"]
-        numpy: ["1", "2"]
-        exclude:
-          # numpy 1.x has no wheel for 3.13; building from sdist is slow/flaky in CI
-          - python-version: "3.13"
-            numpy: "1"
+        python-version: ["3.12", "3.13"]
+        # 0.11.4 is the floor in requirements.txt (the lowest version tested)
+        anndata: ["0.11.4", "latest"]
 
     steps:
       - uses: actions/checkout@v4
@@ -30,19 +26,11 @@ jobs:
         run: |
           uv venv --python ${{ matrix.python-version }}
           uv pip install -e ".[test]"
-          if [ "${{ matrix.numpy }}" = "1" ]; then
-            # base install resolves anndata-latest first (via scanpy),
-            # which pulls zarr>=3; zarr>=3 needs numpy>=2's StringDType
-            uv pip install "numpy<2" "zarr<3"
-          else
-            uv pip install "numpy>=2"
-          fi
           if [ "${{ matrix.anndata }}" = "latest" ]; then
             uv pip install -U anndata
           else
-            # anndata 0.10.9's h5py writer can't serialize pandas>=2.3's
-            # StringArray-backed index; cap pandas when pinning old anndata
-            uv pip install "anndata==${{ matrix.anndata }}" "pandas<2.3"
+            # anndata 0.11 cannot read zarr>=3, which the base install resolves
+            uv pip install "anndata==${{ matrix.anndata }}" "zarr<3"
           fi
 
       - name: Run tests

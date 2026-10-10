@@ -31,7 +31,7 @@ import warnings
 import numpy as np
 import pytest
 
-snap = pytest.importorskip("snapatac2")
+import snapatac2 as snap
 
 from episcanpy.count_matrix._bld_atac_mtx import peak_mtx, window_mtx
 
