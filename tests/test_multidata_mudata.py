@@ -43,3 +43,24 @@ def test_to_mudata_paired_modalities_share_cells():
 
     assert mdata.n_obs == 2
     assert mdata.uns["paired"] == {"rna": True, "atac": True}
+
+
+def test_read_multidata_roundtrip_to_mudata(tmp_path):
+    # keys ending in a/d/h/5 or containing "_" used to be mangled by rstrip('.h5ad')
+    def make(obs, var):
+        return ad.AnnData(np.ones((len(obs), len(var))),
+                          obs=pd.DataFrame(index=obs), var=pd.DataFrame(index=var))
+
+    md = epi.MultiData(anndata=[make(["c1", "c2"], ["g"]), make(["c1", "c2"], ["p"])],
+                       omic_key=["rna", "scatac_d"], paired=[True, False])
+    folder = str(tmp_path / "md")
+    md.write(folder)
+
+    back = epi.read_multidata(folder)
+    assert back.omic_label == ["rna", "scatac_d"]
+    assert back.paired == [True, False]
+
+    mdata = back.to_mudata()
+    assert mdata.uns["paired"] == {"rna": True, "scatac_d": False}
+    assert list(mdata["scatac_d"].obs_names) == ["scatac_d:c1", "scatac_d:c2"]
+    assert list(mdata["rna"].obs_names) == ["c1", "c2"]

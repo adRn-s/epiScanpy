@@ -19,6 +19,11 @@ Fixed ``ImportError: cannot import name 'read' from 'anndata'`` on anndata >= 0.
 ``scipy.stats``. epiScanpy now imports cleanly on anndata 0.13 / numpy 2 / scipy 1.18
 as well as on anndata 0.10 / numpy 1.
 
+Fixed ``epi.read_multidata`` failing with ``KeyError`` for omic keys whose last
+characters are in ``h5ad`` (for example ``"rna"``, ``"scatac_d"``). It stripped
+characters instead of the ``.h5ad`` suffix. It now matches each file to the key
+listed in ``omic_keys.csv``.
+
 Added ``FutureWarning`` deprecation notices to functions overlapping scverse-core
 `SnapATAC2 <https://snapatac2.scverse.org>`__ (count-matrix building, LSI, k-means,
 TSS enrichment, gene activity, motif enrichment/search). Functions remain fully

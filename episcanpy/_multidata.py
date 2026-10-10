@@ -182,14 +182,16 @@ def read_multidata(input_folder):
         else:
             csv_files.append(file_name)
             
-    # I need to read the files in order.
-    
-    # read .h5ad --> save in the omic attribute
+    # files are named "<folder>_omic_<key>.h5ad"; match on the keys from omic_keys.csv
+    # (suffix match, so keys ending in "a"/"d"/"h"/"5" or containing "_" survive)
     dict_of_anndata = {}
-    for adata_key in h5ad_files:
-        # there will be a problem if the omic key contains a _ in its name
-        dict_of_anndata[adata_key.rstrip('.h5ad').split('_')[-1]] = read_h5ad(adata_key)
-        
+    for omic in order_file:
+        suffix = "_omic_" + str(omic) + ".h5ad"
+        matches = [f for f in h5ad_files if f.endswith(suffix)]
+        if len(matches) != 1:
+            raise ValueError(f"expected one file ending in {suffix!r} in {input_folder}, found {len(matches)}")
+        dict_of_anndata[omic] = read_h5ad(matches[0])
+
     # make the multidata object
     multi = MultiData(anndata=[dict_of_anndata[omic] for omic in order_file], omic_key=order_file)
         
