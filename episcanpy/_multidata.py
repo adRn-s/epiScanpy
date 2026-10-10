@@ -34,6 +34,12 @@ class MultiData():
         
         """
         
+        warnings.warn(
+            "MultiData is deprecated and will be removed; use MultiData.to_mudata() "
+            "or build a mudata.MuData directly.",
+            FutureWarning,
+            stacklevel=2,
+        )
         ## saev the omic labels
         if isinstance(omic_key, list) is False:
             omic_key = [omic_key]
@@ -120,6 +126,33 @@ class MultiData():
             os.mkdir(folder_name) # create the output directory
         
         self._write(folder_name)## write function
+
+    def to_mudata(self):
+        """
+        Convert to a :class:`mudata.MuData` (requires ``mudata``).
+
+        Modalities flagged ``paired=True`` keep their obs names, so cells with
+        the same barcode are the same cell. Modalities flagged ``paired=False``
+        are different cells that only share a sample: their obs names get a
+        ``"<omic_key>:"`` prefix, so identical barcodes cannot be merged by
+        MuData. The pairing flags are stored in ``mdata.uns["paired"]``
+        (``{omic_key: bool}``). Input modalities are not modified.
+        """
+        try:
+            from mudata import MuData
+        except ImportError as e:
+            raise ImportError("MultiData.to_mudata requires `mudata`: pip install mudata") from e
+
+        mods = {}
+        for key, is_paired in zip(self.omic_label, self.paired):
+            adata = self.omic[key]
+            if not is_paired:
+                adata = adata.copy()
+                adata.obs_names = [f"{key}:{n}" for n in adata.obs_names]
+            mods[key] = adata
+        mdata = MuData(mods)
+        mdata.uns["paired"] = dict(zip(self.omic_label, map(bool, self.paired)))
+        return mdata
         
         
     ### add an omic function

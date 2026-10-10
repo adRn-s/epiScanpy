@@ -24,6 +24,12 @@ Added ``FutureWarning`` deprecation notices to functions overlapping scverse-cor
 TSS enrichment, gene activity, motif enrichment/search). Functions remain fully
 functional.
 
+``MultiData`` now emits a ``FutureWarning``. Added ``MultiData.to_mudata()``
+(requires ``mudata``): modalities with ``paired=False`` get their obs names
+prefixed with ``"<omic_key>:"`` so identical barcodes from different cells
+cannot merge; ``paired=True`` modalities keep their obs names. Per-modality
+pairing flags are stored in ``mdata.uns["paired"]``.
+
 Added ``FutureWarning`` deprecation notices to 8 functions in
 ``episcanpy.count_matrix._bld_met_mtx`` with no callers anywhere in the
 codebase — dead code (``write_not_sparse_meth``, ``extract_methylation``,

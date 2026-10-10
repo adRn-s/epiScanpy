@@ -3,7 +3,7 @@
 
     This documentation reflects the current scope of epiScanpy after the scope realignment (commit efec02d). Active development focuses on:
     - DNA methylation preprocessing, imputation, and feature extraction (CG/CH context)
-    - Multi-omics paired-sample workflows via the `MultiData` container (muon-compatible)
+    - Multi-omics sample workflows (paired and unpaired) via `MultiData.to_mudata()`
     - Experimental design support (aspirational: time-course and batch effect handling)
     - Advanced ATAC-specific analyses that are incomparable with SnapATAC2 (footprinting, TSS enrichment, gene activity)
 

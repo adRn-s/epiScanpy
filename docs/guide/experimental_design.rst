@@ -10,30 +10,40 @@ time-course experiments, and batch effects.
 Currently Supported Designs
 ---------------------------
 
-Paired Multi-omics Samples
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-When you have multiple measurements from the same biological sample
-(e.g., both ATAC-seq and methylation data from the same single cell),
-epiScanpy represents this using the :class:`episcanpy.MultiData` container.
+Multi-omics Samples
+~~~~~~~~~~~~~~~~~~~
+When you have measurements of several modalities from the same biological
+sample, keep one :class:`anndata.AnnData` per modality and combine them in a
+:class:`mudata.MuData`. Whether the modalities describe the *same cells*
+(e.g. 10x Multiome) or *different cells from the same sample*
+(e.g. scRNA-seq plus scBS-seq) decides how obs names must be handled:
 
-The ``paired`` attribute of a MultiData object is a boolean list indicating
-whether each sample has measurements in all modalities:
+* **Paired** (same cells): keep identical obs names across modalities.
+* **Unpaired** (different cells): make obs names unique per modality, e.g.
+  prefix them with ``"rna:"``, ``"met:"``. MuData merges identical obs
+  names into one cell, so identical barcode strings in two libraries would
+  silently be treated as the same cell.
+
+The legacy :class:`episcanpy.MultiData` container (deprecated) stores one
+``paired`` flag per modality and converts to MuData with that rule applied:
 
 .. code-block:: python
 
    import episcanpy as epi
 
-   # Create MultiData with ATAC and methylation data
-   multi = epi.MultiData([atac_data, meth_data])
+   multi = epi.MultiData(
+       anndata=[atac_data, meth_data],
+       omic_key=["atac", "met"],
+       paired=[True, False],  # atac is the reference; met are different cells
+   )
+   mdata = multi.to_mudata()          # requires mudata
+   mdata.uns["paired"]                # {"atac": True, "met": False}
 
-   # For fully paired data (every sample has both measurements):
-   multi.paired = [True] * len(atac_data.obs_names)
+Unpaired modalities are not matched cell to cell. Do not use
+``muon.pp.intersect_obs`` or weighted-nearest-neighbour methods on them;
+compare modalities at the cluster or cell-type level instead.
 
-   # For partially paired data:
-   multi.paired = [True, False, True, ...]  # True where both modalities exist
-
-When saving and loading MultiData objects, the pairing information is
-preserved automatically.
+When saving and loading MultiData objects, the pairing flags are preserved.
 
 Time-course Experiments
 ~~~~~~~~~~~~~~~~~~~~~~~
