@@ -41,6 +41,13 @@ corrected values.
 Fixed ``load_features_gtf`` returning no features (or integer chromosome keys) for a GTF whose
 chromosome names are all numeric: ``seqname`` is now always read as text.
 
+Added ``epi.count_features(fragments, regions, mode)`` (4a.3): count fragments
+per cell and per :class:`~episcanpy.RegionSet` region, in pure numpy/pandas.
+``mode="overlap"`` matches ``ct.peak_mtx(mode="overlap")`` and SnapATAC2
+``counting_strategy="fragment"``; ``mode="insertion"`` matches
+``ct.peak_mtx(mode="transposition")``. ``obs`` is the barcode, ``var`` the
+region, in the order given.
+
 Added ``FutureWarning`` deprecation notices to functions overlapping scverse-core
 `SnapATAC2 <https://snapatac2.scverse.org>`__ (count-matrix building, LSI, k-means,
 TSS enrichment, gene activity, motif enrichment/search). Functions remain fully

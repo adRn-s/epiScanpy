@@ -60,7 +60,7 @@ def test_gtf_with_only_numeric_chromosomes_keeps_string_keys(tmp_path):
         '1\tsrc\texon\t101\t200\t.\t+\t.\tgene_id "g"; transcript_id "t";\n'
         '2\tsrc\texon\t5\t50\t.\t+\t.\tgene_id "h"; transcript_id "u";\n'
     )
-    assert list(load_features_gtf(str(gtf))) == ["1", "2"]  # were ints 1, 2
+    assert sorted(load_features_gtf(str(gtf))) == ["1", "2"]  # were ints 1, 2; key order comes from a set
     only_one = load_features_gtf(str(gtf), chromosomes=["1"])  # was {}
     assert only_one == {"1": [[101, 200, "exon_src_0"]]}
     # the keys must work with the str chromosome names the methylation code uses
