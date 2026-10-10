@@ -23,15 +23,19 @@ def methylation_level(reduced_cyt, feature, chromosome, threshold=1):
         the cytosines that were in the genomic context you wanted to filter for.
         (output of read_methylation_file function).
     feature: the feature in the right datatype for which you want to determine
-        the methylation level.
+        the methylation level. Cytosine positions (allc) are 1-based. Features
+        are counted as 1-based closed ``[start, end]``, which is what GTF/GFF
+        and ``make_windows`` give, unless the dict has ``bed_coordinates=True``
+        (what ``load_features_bed`` returns): BED is 0-based half-open, so the
+        cytosines counted are ``start + 1 .. end``.
     chromosome: chromosomes if the species you are considering. default value
         is the human genome (including mitochondrial and sexual chromosomes).
     """
     ## actually, to write sparse matrix I need a list, not a dictionary
     #meth_levels_bins = {key:[] for key in chromosome}
     meth_levels_bins = []
-    #print(feature)
-    #print(feature.keys())
+    # BED start is the 0-based start, so its first base is start + 1 in allc coordinates
+    start_shift = 1 if getattr(feature, "bed_coordinates", False) else 0
     for c in feature.keys():
         meth_reads = np.zeros(len(feature[c]))
         tot_reads = np.zeros(len(feature[c]))
@@ -44,7 +48,7 @@ def methylation_level(reduced_cyt, feature, chromosome, threshold=1):
             nb_cyt = 0
             # I am skipping cytosine that are before the beginning 
             # of my current bin. 
-            while (i < len(cytosines)) and cytosines[i][0] < feature[c][j][0]:
+            while (i < len(cytosines)) and cytosines[i][0] < feature[c][j][0] + start_shift:
                 i += 1
             # Once I got one cytosine that is after the beginning of my feature 
             # I need to check if this feature is within the enhancer limits

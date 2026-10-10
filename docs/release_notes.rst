@@ -29,6 +29,15 @@ characters are in ``h5ad`` (for example ``"rna"``, ``"scatac_d"``). It stripped
 characters instead of the ``.h5ad`` suffix. It now matches each file to the key
 listed in ``omic_keys.csv``.
 
+Fixed methylation counts for features loaded from a BED file. allc positions are
+1-based but BED starts are 0-based, and ``methylation_level`` also counted the
+cytosine at the base just before each BED feature. ``epi.ct.load_features_bed``
+now returns a ``dict`` subclass that records the BED convention and
+``methylation_level`` honours it. GTF/GFF features and ``make_windows`` bins are
+unchanged. Methylation matrices built from BED features before this release can
+differ slightly (about 1% of bins on a synthetic cell); rebuild them to get the
+corrected values.
+
 Added ``FutureWarning`` deprecation notices to functions overlapping scverse-core
 `SnapATAC2 <https://snapatac2.scverse.org>`__ (count-matrix building, LSI, k-means,
 TSS enrichment, gene activity, motif enrichment/search). Functions remain fully
