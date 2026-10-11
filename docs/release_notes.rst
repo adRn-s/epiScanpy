@@ -48,6 +48,16 @@ per cell and per :class:`~episcanpy.RegionSet` region, in pure numpy/pandas.
 ``ct.peak_mtx(mode="transposition")``. ``obs`` is the barcode, ``var`` the
 region, in the order given.
 
+Added ``epi.FragmentSet`` (4a.2): fragment intervals as a Layer-1 object,
+``FragmentSet.from_fragments(file)`` (same file format as ``count_features``)
+and ``.count(regions, mode)`` → the same AnnData. The counting core is shared
+with ``count_features``.
+
+Added a ``representation`` argument to ``epi.pp.lsi`` / ``epi.tl.lsi`` (4a.3):
+the input LSI decomposes can be ``"X"``/``"counts"`` (the counts matrix) or a
+layer name (default ``"tf-idf"``); ``tf_idf_layer`` remains a legacy alias. The
+result is still stored in ``obsm["X_lsi"]``.
+
 Added ``FutureWarning`` deprecation notices to functions overlapping scverse-core
 `SnapATAC2 <https://snapatac2.scverse.org>`__ (count-matrix building, LSI, k-means,
 TSS enrichment, gene activity, motif enrichment/search). Functions remain fully
