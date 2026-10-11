@@ -69,6 +69,29 @@ prefixed with ``"<omic_key>:"`` so identical barcodes from different cells
 cannot merge; ``paired=True`` modalities keep their obs names. Per-modality
 pairing flags are stored in ``mdata.uns["paired"]``.
 
+Added multimodal population-level integration API (4b):
+
+* ``epi.tl.match_populations(rna_adata, atac_adata, meth_adata=None, ...)`` —
+  RNA clusters ↔ ATAC clusters via gene activity (ATAC peaks → gene scores);
+  ATAC clusters ↔ methylation clusters via ``RegionSet.overlap`` (peak ↔ CpG region
+  overlap). Returns a DataFrame with correlation, overlap counts, and ``matched`` flag.
+
+* ``epi.tl.population_matrix(mdata, pop_map, ...)`` —
+  Builds a per-population × multimodal feature matrix from a ``MuData`` and the
+  ``match_populations`` output. Columns are a MultiIndex ``(modality, feature)``
+  with aggregated (mean/sum) values per population.
+
+* ``epi.tl.regulatory_elements(pop_matrix, ...)`` —
+  Classifies regulatory elements per population from multimodal signals:
+  RNA↑ + ATAC↑ + meth↓ → ``active``; RNA↓ + ATAC↓ + meth↑ → ``repressed``;
+  otherwise ``ambiguous``. Uses z-scores across populations per modality.
+
+* ``epi.tl.tf_support(atac_adata, tf_names, genome, rna_adata=None, meth_adata=None, ...)`` —
+  Three-layer TF hypothesis check: (1) motif enriched in ATAC DA peaks
+  (via ``search_motifs`` + ``motif_enrichment``), (2) TF expressed in RNA,
+  (3) target regions hypomethylated (peak ↔ meth region overlap). Returns
+  per-TF-per-cluster support score (0–3).
+
 **Breaking (new line, not the ``legacy_compat`` release):** requires Python >= 3.12,
 numpy >= 2 and anndata >= 0.11.4. ``mudata`` (>= 0.3.10) and ``snapatac2`` (>= 2.9.0)
 are now hard dependencies. Python 3.10/3.11, numpy 1 and anndata 0.10 users should
