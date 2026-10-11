@@ -1,3 +1,4 @@
+from ..tools._regulatory import regulatory_elements
 #from ..tools._impute_meth import readandimputematrix
 from ..tools._features_selection import rank_features
 from ..tools._silhouette import silhouette
