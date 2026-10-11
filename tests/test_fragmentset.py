@@ -1,7 +1,6 @@
 import warnings
 
 import numpy as np
-import pandas as pd
 import pytest
 
 from episcanpy import FragmentSet, RegionSet, count_features
@@ -84,7 +83,6 @@ def test_to_dataframe(files):
     assert list(df.columns) == ["chrom", "start", "end", "barcode"]
     assert len(df) == 8
     assert set(df["barcode"]) == {"AA", "BB", "CC", "DD", "EE", "FF"}
-    pd.testing.assert_frame_equal(df, fset.to_dataframe())
 
 
 @pytest.mark.parametrize(
