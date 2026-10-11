@@ -11,6 +11,7 @@ from ..tools._scanpy_fct import dendogram
 from ..tools._find_genes import find_genes, annotate_peaks
 from scanpy.tools import dpt
 
+from ..tools._population import match_populations
 from ..tools._clustering import getNClusters
 from ..tools._clustering import kmeans, hc
 from ..tools._clustering import ARI, AMI, homogeneity
@@ -22,10 +23,9 @@ from ..tools._comparisons import transfer_obs, imputation
 
 from ..preprocessing._decomposition import tfidf, lsi
 from ..preprocessing._decomposition import nmf, fa
-
-from ..preprocessing._tss_enrichment import filter_enrichment_score
-
+from ..tools._population_matrix import population_matrix
+from ..tools._regulatory import regulatory_elements
+from ..tools._tf_support import tf_support
 from ..tools._motif_search import get_peak_sequences, search_motifs
 from ..tools._footprinting import footprinting
 from ..tools._enrichment_analysis import motif_enrichment
-from ..tools._tf_support import tf_support
