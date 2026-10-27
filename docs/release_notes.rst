@@ -92,6 +92,22 @@ Added multimodal population-level integration API (4b):
   (3) target regions hypomethylated (peak ↔ meth region overlap). Returns
   per-TF-per-cluster support score (0–3).
 
+Added a time-course API (4c):
+
+* ``epi.tl.set_timepoints(adata, time_key, order)`` — stores ``obs[time_key]`` as an
+  ordered categorical and the schema in ``uns["timecourse"]``.
+
+* ``epi.tl.pseudotime(adata, n_dcs=10)`` — diffusion pseudotime (``obs["dpt_pseudotime"]``),
+  rooted at the earliest-time-point cell farthest from the last time point in
+  diffusion space. Needs ``sc.pp.neighbors``; raises if the neighbor graph is
+  disconnected (DPT is undefined across components).
+
+* ``epi.tl.pseudobulk_trend(adata, pseudotime_key="dpt_pseudotime", n_bins=5, group_key=None, min_cells=3)`` —
+  pseudo-bulk profiles per pseudotime bin (and per ``group_key``, e.g. donor), then a
+  per-feature Spearman trend test with Benjamini-Hochberg ``padj`` and ``delta``
+  (last bin minus first bin). Means keep methylation fractions as fractions, so it
+  works directly on methylation matrices.
+
 **Breaking (new line, not the ``legacy_compat`` release):** requires Python >= 3.12,
 numpy >= 2 and anndata >= 0.11.4. ``mudata`` (>= 0.3.10) and ``snapatac2`` (>= 2.9.0)
 are now hard dependencies. Python 3.10/3.11, numpy 1 and anndata 0.10 users should
