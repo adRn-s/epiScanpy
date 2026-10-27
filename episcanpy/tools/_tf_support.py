@@ -1,113 +1,91 @@
 """TF hypothesis support from motif accessibility, expression, and methylation."""
 from typing import List, Optional
-import warnings
+
 import numpy as np
 import pandas as pd
 import anndata as ad
-from collections import defaultdict
 
 from .._regions import RegionSet
+
+
+def _mean(adata, cells, cols):
+    X = adata.X[cells][:, cols]
+    return float((X.toarray() if hasattr(X, "toarray") else np.asarray(X)).mean())
 
 
 def tf_support(
     atac_adata: ad.AnnData,
     tf_names: List[str],
-    genome: str,
     rna_adata: Optional[ad.AnnData] = None,
     meth_adata: Optional[ad.AnnData] = None,
-    gtf_file: Optional[str] = None,
     cluster_key: str = "leiden",
     cluster: Optional[str] = None,
-    release: str = "JASPAR2022",
     alpha: float = 0.05,
+    meth_threshold: float = 0.5,
 ) -> pd.DataFrame:
+    """Three independent layers of support for "TF drives this population".
+
+    Needs ``epi.tl.search_motifs`` and ``epi.tl.motif_enrichment`` (which needs
+    ``rank_features_groups`` on ATAC peaks) to have run on `atac_adata`; the
+    enrichment groups are the clusters tested. RNA and methylation cells are
+    selected by ``obs[cluster_key] == cluster``, so cluster labels must be shared
+    across modalities (see ``match_populations``).
+
+    1. ``motif_enriched``: TF motif BH-adjusted enrichment p < `alpha` in the
+       cluster's differential peaks.
+    2. ``tf_expressed``: mean RNA expression of the TF gene > 0 in the cluster.
+    3. ``targets_hypomethylated``: mean methylation of the methylation regions
+       overlapping the TF's motif-hit peaks, in the cluster's cells, < `meth_threshold`.
+
+    Missing RNA / methylation input gives False for that layer. Returns one row per
+    (TF, cluster) with ``support`` = number of true layers (0-3).
     """
-    Evaluate TF hypothesis from three independent layers:
-    1. Motif accessible in ATAC? (motif_enrichment on DA peaks in `cluster`)
-    2. TF expressed in RNA? (mean RNA expression in matching cluster)
-    3. Target regions hypomethylated? (meth overlap with peaks containing motif)
-    """
-    # 1. Run motif search + enrichment on atac_adata
-    with warnings.catch_warnings():
-        warnings.simplefilter('ignore')
-        import episcanpy as epi
-        epi.tl.search_motifs(atac_adata, tf_names=tf_names, release=release)
-        epi.tl.motif_enrichment(atac_adata, alpha=alpha)
+    if "motif_enrichment" not in atac_adata.uns or "motif_search" not in atac_adata.uns:
+        raise ValueError("run epi.tl.search_motifs and epi.tl.motif_enrichment on atac_adata first")
+    enrich = atac_adata.uns["motif_enrichment"]["results"]
+    motifs = atac_adata.uns["motif_search"]["tf_motifs"]
+    hits = atac_adata.uns["motif_search"]["results"]
+    clusters = [str(cluster)] if cluster is not None else [str(c) for c in enrich]
+    unknown = [c for c in clusters if c not in {str(k) for k in enrich}]
+    if unknown:
+        raise ValueError(f"clusters {unknown} not in motif_enrichment results")
+    enrich = {str(k): v for k, v in enrich.items()}
 
-    results = []
-    
-    # motif_enrichment writes to adata.uns['motif_enrichment']['results'][group]
-    # search_motifs writes to adata.uns['motif_search']
-    
-    motif_enrich_results = atac_adata.uns.get('motif_enrichment', {}).get('results', {})
-    search_res = atac_adata.uns.get('motif_search', {}).get('results', [])
-    tf_motifs = atac_adata.uns.get('motif_search', {}).get('tf_motifs', [])
+    meth_regions = RegionSet.from_var_names(meth_adata.var_names) if meth_adata is not None else None
+    rows = []
+    for cl in clusters:
+        for tf in tf_names:
+            idx = [i for i, m in enumerate(motifs) if m.name == tf]
+            if not idx:
+                raise ValueError(f"TF {tf!r} not among searched motifs")
+            df = enrich[cl]
+            hit = df[(df["tf_name"] == tf) & (df["pval_corr_bh"] < alpha)]
+            enriched = len(hit) > 0
 
-    clusters = sorted(atac_adata.obs[cluster_key].astype(str).unique())
-    clusters_to_test = [cluster] if cluster is not None else clusters
-
-    for cl in clusters_to_test:
-        if cl not in clusters:
-            continue
-            
-        group_motif_res = motif_enrich_results.get(cl)
-        
-        for tf_name in tf_names:
-            tf_motif = next((m for m in tf_motifs if m.name == tf_name), None)
-            if tf_motif is None:
-                continue
-            
-            # Layer 1: motif enriched in this cluster?
-            enriched = False
-            if group_motif_res is not None:
-                tf_res = group_motif_res[group_motif_res['tf_name'] == tf_name]
-                if not tf_res.empty:
-                    # check pval_corr_bh or pval? alpha is significance threshold
-                    pval = tf_res['pval'].iloc[0]
-                    enriched = pval < alpha
-
-            # Layer 2: TF expressed in RNA?
             expressed = False
-            if rna_adata is not None and tf_name in rna_adata.var_names:
-                if cluster_key in rna_adata.obs:
-                    cells = rna_adata.obs[cluster_key].astype(str) == cl
-                    if cells.any():
-                        tf_expr = rna_adata[cells, tf_name].X
-                        # Handle sparse
-                        if hasattr(tf_expr, 'mean'):
-                            mean_expr = tf_expr.mean()
-                        else:
-                            mean_expr = np.mean(tf_expr)
-                        expressed = mean_expr > 0
+            if rna_adata is not None and tf in rna_adata.var_names:
+                cells = (rna_adata.obs[cluster_key].astype(str) == cl).to_numpy()
+                if cells.any():
+                    expressed = _mean(rna_adata, cells, [rna_adata.var_names.get_loc(tf)]) > 0
 
-            # Layer 3: target regions hypomethylated?
-            hypomethylated = False
+            hypo = False
             if meth_adata is not None:
-                # peaks that have this motif
-                motif_idx = tf_motif.base_id
-                motif_peaks_idx = [r['feature_idx'] for r in search_res if r['motif_idx'] == motif_idx]
-                if motif_peaks_idx:
-                    peak_names = [atac_adata.var_names[i] for i in motif_peaks_idx]
-                    try:
-                        peak_rs = RegionSet.from_var_names(peak_names)
-                        meth_rs = RegionSet.from_var_names(meth_adata.var_names)
-                        i_ov, j_ov = peak_rs.overlap(meth_rs)
-                        if len(i_ov) > 0:
-                            meth_vals = meth_adata.X[:, j_ov]
-                            if hasattr(meth_vals, 'toarray'):
-                                meth_vals = meth_vals.toarray()
-                            mean_meth = meth_vals.mean()
-                            hypomethylated = mean_meth < 0.5
-                    except ValueError:
-                        pass # Ignore parsing errors in regions
+                peaks = sorted({h["feature_idx"] for h in hits if h["motif_idx"] in idx})
+                if peaks:
+                    pk = RegionSet.from_var_names(atac_adata.var_names[peaks])
+                    _, j = pk.overlap(meth_regions)
+                    cells = (meth_adata.obs[cluster_key].astype(str) == cl).to_numpy()
+                    if len(j) and cells.any():
+                        hypo = _mean(meth_adata, cells, np.unique(j)) < meth_threshold
 
-            support = int(enriched) + int(expressed) + int(hypomethylated)
-            results.append({
-                'tf': tf_name,
-                'cluster': cl,
-                'motif_enriched': enriched,
-                'tf_expressed': expressed,
-                'targets_hypomethylated': hypomethylated,
-                'support': support,
-            })
-    return pd.DataFrame(results)
+            rows.append(
+                {
+                    "tf": tf,
+                    "cluster": cl,
+                    "motif_enriched": enriched,
+                    "tf_expressed": expressed,
+                    "targets_hypomethylated": hypo,
+                    "support": int(enriched) + int(expressed) + int(hypo),
+                }
+            )
+    return pd.DataFrame(rows)

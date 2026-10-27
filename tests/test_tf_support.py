@@ -1,141 +1,103 @@
+import warnings
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
-import pytest
 import anndata as ad
-
-import episcanpy.tools._motif_search as _ms
-import episcanpy.tools._enrichment_analysis as _ea
-import episcanpy.tools._tf_support as _tfs
-
-from episcanpy.tools._tf_support import tf_support
-from collections import namedtuple
-
-# mimic the motif object attributes used by the pipeline
-Motif = namedtuple("Motif", ["name", "base_id"])
-
-
-@pytest.fixture(autouse=True)
-def _no_network(monkeypatch):
-    # tf_support calls real search_motifs/motif_enrichment; stub them so no
-    # JASPAR download happens. They respect pre-set uns.
-    def fake_search(adata, tf_names, release="JASPAR2022", **kw):
-        return adata
-    def fake_enrich(adata, alpha=0.05, **kw):
-        return adata
-    monkeypatch.setattr(_ms, "search_motifs", fake_search)
-    monkeypatch.setattr(_ea, "motif_enrichment", fake_enrich)
-    # _tf_support imports episcanpy lazily; patch the resolved attribute too
-    import episcanpy as epi
-    monkeypatch.setattr(epi.tl, "search_motifs", fake_search)
-    monkeypatch.setattr(epi.tl, "motif_enrichment", fake_enrich)
 import pytest
-import anndata as ad
+import scanpy as sc
 
-from episcanpy.tools._tf_support import tf_support
-from collections import namedtuple
+import episcanpy as epi
 
-# mimic the motif object attributes used by the pipeline
-Motif = namedtuple("Motif", ["name", "base_id"])
+N_PEAKS = 20
+PEAKS = [f"chr1:{i * 1000}-{i * 1000 + 500}" for i in range(N_PEAKS)]
+REGIONS = [f"chr1:{i * 1000 + 100}-{i * 1000 + 200}" for i in range(10)]  # overlap peaks 0-9
+# TF1 hits peaks 0-4 (DA in c1), TF2 hits 10-14 (never DA), TF3 hits 5-9 (DA in c2)
+HITS = {0: range(0, 5), 1: range(10, 15), 2: range(5, 10)}
+LABELS = np.repeat(["c1", "c2"], 10)
 
 
-def _make_atac():
-    n_cells, n_peaks = 30, 5
+def _atac():
     rng = np.random.default_rng(0)
-    X = rng.integers(0, 10, size=(n_cells, n_peaks)).astype(np.float32)
-    obs = pd.DataFrame(
-        {"leiden": pd.Categorical(["c0"] * 10 + ["c1"] * 10 + ["c2"] * 10)}
-    )
-    var = pd.DataFrame(index=[f"chr1:{i*100}-{i*100+50}" for i in range(n_peaks)])
-    a = ad.AnnData(X=X, obs=obs, var=var)
-    # pre-computed motif search results (mock genome search)
-    a.var["seq"] = ["ACGTTTAA", "GGCCTTAA", "TTACGGCC", "ATGCATGC", "ATGCATGC"]
-    tf_motifs = [Motif("TCF7", 0), Motif("LEF1", 1), Motif("FOXP3", 2)]
-    search_res = []
-    # TCF7 (idx 0) hits peaks 0,1 ; LEF1 (idx 1) hits peak 2 ; FOXP3 (idx 2) hits peaks 3,4
-    for fi in (0, 1):
-        search_res.append({"motif_idx": 0, "feature_idx": fi})
-    search_res.append({"motif_idx": 1, "feature_idx": 2})
-    for fi in (3, 4):
-        search_res.append({"motif_idx": 2, "feature_idx": fi})
-    a.uns["motif_search"] = {"tf_motifs": tf_motifs, "results": search_res}
-
-    # mock motif_enrichment output: per-group DataFrame with tf_name, pval
-    enr = {}
-    for cl in ["c0", "c1", "c2"]:
-        enr[cl] = pd.DataFrame(
-            {
-                "tf_name": ["TCF7", "LEF1", "FOXP3"],
-                "pval": [0.01, 0.5, 0.2],
-            }
-        )
-    a.uns["motif_enrichment"] = {"results": enr}
+    X = rng.random((20, N_PEAKS))
+    X[:10, 0:5] += 5
+    X[10:, 5:10] += 5
+    a = ad.AnnData(X=X.astype(np.float32))
+    a.var_names = PEAKS
+    a.obs_names = [f"a{i}" for i in range(20)]
+    a.obs["leiden"] = pd.Categorical(LABELS)
+    # real DA test + real motif_enrichment; only the motif-hit table is hand-built
+    sc.tl.rank_genes_groups(a, "leiden", method="t-test", n_genes=5, key_added="rank_features_groups")
+    a.uns["motif_search"] = {
+        "tf_motifs": [SimpleNamespace(name=f"TF{i + 1}", base_id=f"MA000{i}") for i in range(3)],
+        "results": [{"motif_idx": m, "feature_idx": p} for m, ps in HITS.items() for p in ps],
+    }
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        epi.tl.motif_enrichment(a)
     return a
 
 
-def _make_rna(expressed_tfs=("TCF7", "LEF1", "FOXP3")):
-    n_cells = 30
-    tf_names = ["TCF7", "LEF1", "FOXP3"]
-    X = np.zeros((n_cells, len(tf_names)), dtype=np.float32)
-    for j, tf in enumerate(tf_names):
-        if tf in expressed_tfs:
-            X[:, j] = 1.0
-    obs = pd.DataFrame(
-        {"leiden": pd.Categorical(["c0"] * 10 + ["c1"] * 10 + ["c2"] * 10)}
-    )
-    var = pd.DataFrame(index=tf_names)
-    return ad.AnnData(X=X, obs=obs, var=var)
+def _rna():
+    X = np.zeros((20, 3), np.float32)
+    X[:10, 0] = 2  # TF1 only in c1
+    X[:, 1] = 1  # TF2 everywhere
+    X[10:, 2] = 3  # TF3 only in c2
+    r = ad.AnnData(X=X)
+    r.var_names = ["TF1", "TF2", "TF3"]
+    r.obs_names = [f"r{i}" for i in range(20)]
+    r.obs["leiden"] = pd.Categorical(LABELS)
+    return r
 
 
-def _make_meth(hypo=(True, True)):
-    n_cells, n_regions = 10, 2
-    X = np.zeros((n_cells, n_regions), dtype=np.float32)
-    for j, h in enumerate(hypo):
-        X[:, j] = 0.1 if h else 0.9
-    var = pd.DataFrame(index=["chr1:0-150", "chr1:250-450"])
-    return ad.AnnData(X=X, var=var)
+def _meth():
+    X = np.zeros((20, 10), np.float32)
+    X[:10, :5] = 0.1  # c1: peaks 0-4 hypomethylated
+    X[:10, 5:] = 0.9
+    X[10:, :5] = 0.9
+    X[10:, 5:] = 0.1  # c2: peaks 5-9 hypomethylated
+    m = ad.AnnData(X=X)
+    m.var_names = REGIONS
+    m.obs_names = [f"m{i}" for i in range(20)]
+    m.obs["leiden"] = pd.Categorical(LABELS)
+    return m
 
 
-def test_row_count_and_support_range():
-    atac = _make_atac()
-    df = tf_support(atac, ["TCF7", "LEF1", "FOXP3"], genome=None)
-    assert len(df) == 3 * 3  # 3 TFs x 3 clusters
-    assert df["support"].between(0, 3).all()
+def _table(**kw):
+    df = epi.tl.tf_support(_atac(), ["TF1", "TF2", "TF3"], **kw)
+    return df.set_index(["tf", "cluster"])
 
 
-def test_all_three_layers_true_support_3():
-    atac = _make_atac()
-    rna = _make_rna()
-    meth = _make_meth(hypo=(True, True))
-    df = tf_support(atac, ["TCF7", "LEF1", "FOXP3"], genome=None, rna_adata=rna, meth_adata=meth)
-    # TCF7: enriched (pval 0.01), expressed, peaks 0-1 overlap chr1:0-150 (hypometh) -> 3
-    tcf7 = df[df["tf"] == "TCF7"]
-    assert (tcf7["support"] == 3).all()
-    assert tcf7["motif_enriched"].all()
-    assert tcf7["tf_expressed"].all()
-    assert tcf7["targets_hypomethylated"].all()
+def test_three_layers_scored_per_tf_and_cluster():
+    t = _table(rna_adata=_rna(), meth_adata=_meth())
+    assert len(t) == 6
+    cols = ["motif_enriched", "tf_expressed", "targets_hypomethylated", "support"]
+    assert t.loc[("TF1", "c1"), cols].tolist() == [True, True, True, 3]
+    assert t.loc[("TF1", "c2"), cols].tolist() == [False, False, False, 0]
+    assert t.loc[("TF3", "c2"), cols].tolist() == [True, True, True, 3]
+    assert t.loc[("TF3", "c1"), cols].tolist() == [False, False, False, 0]
+    # TF2: expressed everywhere, motif never enriched, hits overlap no methylation region
+    assert t.loc[("TF2", "c1"), cols].tolist() == [False, True, False, 1]
+    assert t.loc[("TF2", "c2"), cols].tolist() == [False, True, False, 1]
 
 
-def test_missing_rna_meth_reduces_support():
-    atac = _make_atac()
-    df = tf_support(atac, ["TCF7", "LEF1", "FOXP3"], genome=None)
-    # TCF7: enriched only -> support 1
-    tcf7 = df[df["tf"] == "TCF7"]
-    assert (tcf7["support"] == 1).all()
-    assert (tcf7["motif_enriched"] == True).all()
-    assert (tcf7["tf_expressed"] == False).all()
-    assert (tcf7["targets_hypomethylated"] == False).all()
-
-    # with RNA only -> support 2
-    rna = _make_rna()
-    df2 = tf_support(atac, ["TCF7", "LEF1", "FOXP3"], genome=None, rna_adata=rna)
-    tcf72 = df2[df2["tf"] == "TCF7"]
-    assert (tcf72["support"] == 2).all()
-    assert (tcf72["tf_expressed"] == True).all()
-    assert (tcf72["targets_hypomethylated"] == False).all()
+def test_missing_modalities_score_false():
+    t = _table()
+    assert not t["tf_expressed"].any() and not t["targets_hypomethylated"].any()
+    assert t.loc[("TF1", "c1"), "support"] == 1
 
 
 def test_cluster_filter():
-    atac = _make_atac()
-    df = tf_support(atac, ["TCF7", "LEF1", "FOXP3"], genome=None, cluster="c1")
-    assert len(df) == 3
-    assert (df["cluster"] == "c1").all()
+    df = epi.tl.tf_support(_atac(), ["TF1"], rna_adata=_rna(), cluster="c2")
+    assert df["cluster"].tolist() == ["c2"]
+
+
+def test_errors():
+    a = _atac()
+    with pytest.raises(ValueError, match="TF9"):
+        epi.tl.tf_support(a, ["TF9"])
+    with pytest.raises(ValueError, match="c9"):
+        epi.tl.tf_support(a, ["TF1"], cluster="c9")
+    a.uns.pop("motif_enrichment")
+    with pytest.raises(ValueError, match="motif_enrichment"):
+        epi.tl.tf_support(a, ["TF1"])

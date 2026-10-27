@@ -32,7 +32,6 @@ def regulatory_elements(
 
     # z-score each modality's features across populations
     out = pd.DataFrame(index=pop_matrix.index, dtype=object)
-    modalities = pop_matrix.columns.get_level_values('modality').unique()
     features = pop_matrix.columns.get_level_values('feature').unique()
 
     for feat in features:

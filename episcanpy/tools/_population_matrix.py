@@ -1,107 +1,78 @@
 """Per-population multimodal feature matrix."""
-from typing import Optional, Dict, List
-import warnings
+from typing import List, Optional
+
 import numpy as np
 import pandas as pd
-import anndata as ad
+
+
+def _profile(adata, cluster_key, cluster, features, aggregate):
+    if cluster_key not in adata.obs:
+        raise ValueError(f"obs[{cluster_key!r}] not found")
+    cells = (adata.obs[cluster_key].astype(str) == str(cluster)).to_numpy()
+    if not cells.any():
+        raise ValueError(f"cluster {cluster!r} not found in obs[{cluster_key!r}]")
+    X = adata.X[cells]
+    X = X.toarray() if hasattr(X, "toarray") else np.asarray(X)
+    cols = adata.var_names.get_indexer(features)
+    vals = X[:, cols].astype(float)
+    return vals.mean(0) if aggregate == "mean" else vals.sum(0)
 
 
 def population_matrix(
-    mdata: "mudata.MuData",
+    mdata,
     pop_map: pd.DataFrame,
     rna_key: str = "rna",
     atac_key: str = "atac",
     meth_key: str = "meth",
-    rna_features: Optional[List[str]] = None,
-    atac_features: Optional[List[str]] = None,
-    meth_features: Optional[List[str]] = None,
-    aggregate: str = "mean",  # 'mean' or 'sum'
+    rna_cluster_key: str = "leiden",
+    atac_cluster_key: str = "leiden",
+    meth_cluster_key: str = "leiden",
+    features: Optional[List[str]] = None,
+    aggregate: str = "mean",
 ) -> pd.DataFrame:
-    """
-    Build a population × modality feature matrix from a MuData and a population map.
+    """Population x (modality, feature) matrix from matched populations.
 
-    Parameters
-    ----------
-    mdata : MuData with modalities rna_key, atac_key, meth_key.
-    pop_map : DataFrame from match_populations (columns rna_cluster, atac_cluster, meth_cluster, matched).
-    rna_key / atac_key / meth_key : modality keys in mdata.mod.
-    rna_features : list of gene names to include (default: all).
-    atac_features : list of peak names to include (default: all).
-    meth_features : list of region names to include (default: all).
-    aggregate : 'mean' or 'sum' across cells in a population.
+    `pop_map` is the output of ``match_populations``; only rows with
+    ``matched == True`` are used. For each, cells of the RNA / ATAC / methylation
+    cluster are aggregated (``mean`` or ``sum``) per feature. A modality is
+    included when its key is in `mdata.mod` (methylation also needs a non-null
+    ``meth_cluster``).
 
-    Returns
-    -------
-    DataFrame indexed by population (rows = matched population tuples), columns:
-    - MultiIndex: (modality, feature_name)
-    - Values: aggregated expression/accessibility/methylation per population per feature.
-    Only rows where pop_map['matched'] == True are included.
+    All included modalities must share one feature space, i.e. the same
+    ``var_names`` (e.g. gene-level: RNA expression, ``geneactivity`` accessibility,
+    gene-level methylation). `features` defaults to the features present in every
+    included modality (``ValueError`` if none). Rows are labelled ``rna|atac|meth``.
     """
-    matched = pop_map[pop_map['matched']].copy()
-    if len(matched) == 0:
+    if aggregate not in ("mean", "sum"):
+        raise ValueError("aggregate must be 'mean' or 'sum'")
+    matched = pop_map[pop_map["matched"]]
+    if matched.empty:
         return pd.DataFrame()
 
-    def _get_modality(mdata, key, prefix):
+    mods = {"rna": (rna_key, rna_cluster_key, "rna_cluster"), "atac": (atac_key, atac_cluster_key, "atac_cluster")}
+    if meth_key in mdata.mod and matched["meth_cluster"].notna().all():
+        mods["meth"] = (meth_key, meth_cluster_key, "meth_cluster")
+    for name, (key, _, _) in mods.items():
         if key not in mdata.mod:
-            return None, []
-        mod = mdata[key]
-        # strip prefix from obs_names if present
-        obs_names = mod.obs_names.astype(str)
-        if obs_names.str.startswith(prefix + ':').any():
-            obs_names = obs_names.str.replace(f'^{prefix}:', '', regex=True)
-        mod.obs_names = obs_names
-        return mod, mod.var_names.astype(str).tolist()
+            raise ValueError(f"modality {key!r} not in mdata")
 
-    rna_mod, rna_vars = _get_modality(mdata, rna_key, 'rna')
-    atac_mod, atac_vars = _get_modality(mdata, atac_key, 'atac')
-    meth_mod, meth_vars = _get_modality(mdata, meth_key, 'met')
+    shared = None
+    for key, _, _ in mods.values():
+        names = pd.Index(mdata.mod[key].var_names.astype(str))
+        shared = names if shared is None else shared.intersection(names)
+    feats = list(features) if features is not None else [f for f in mdata.mod[mods["rna"][0]].var_names.astype(str) if f in shared]
+    missing = [f for f in feats if f not in shared]
+    if not feats or missing:
+        raise ValueError(f"features not shared by all modalities: {missing or 'no shared features'}")
 
-    results = []
-    for _, row in matched.iterrows():
-        pop_label = f"{row['rna_cluster']}|{row['atac_cluster']}"
-        if row['meth_cluster'] is not None:
-            pop_label += f"|{row['meth_cluster']}"
-        row_data = {}
-        # RNA
-        if rna_mod is not None and row['rna_cluster'] in rna_mod.obs_names:
-            cells = rna_mod.obs_names == row['rna_cluster']
-            if cells.any():
-                X = rna_mod.X[cells].toarray() if hasattr(rna_mod.X, 'toarray') else rna_mod.X[cells]
-                if aggregate == 'mean':
-                    vals = X.mean(axis=0)
-                else:
-                    vals = X.sum(axis=0)
-                for vi, v in enumerate(rna_vars):
-                    if rna_features is None or v in rna_features:
-                        row_data[('rna', v)] = vals[vi]
-        # ATAC
-        if atac_mod is not None and row['atac_cluster'] in atac_mod.obs_names:
-            cells = atac_mod.obs_names == row['atac_cluster']
-            if cells.any():
-                X = atac_mod.X[cells].toarray() if hasattr(atac_mod.X, 'toarray') else atac_mod.X[cells]
-                if aggregate == 'mean':
-                    vals = X.mean(axis=0)
-                else:
-                    vals = X.sum(axis=0)
-                for vi, v in enumerate(atac_vars):
-                    if atac_features is None or v in atac_features:
-                        row_data[('atac', v)] = vals[vi]
-        # Methylation
-        if meth_mod is not None and row['meth_cluster'] is not None and row['meth_cluster'] in meth_mod.obs_names:
-            cells = meth_mod.obs_names == row['meth_cluster']
-            if cells.any():
-                X = meth_mod.X[cells].toarray() if hasattr(meth_mod.X, 'toarray') else meth_mod.X[cells]
-                if aggregate == 'mean':
-                    vals = X.mean(axis=0)
-                else:
-                    vals = X.sum(axis=0)
-                for vi, v in enumerate(meth_vars):
-                    if meth_features is None or v in meth_features:
-                        row_data[('meth', v)] = vals[vi]
-        results.append((pop_label, row_data))
-
-    if not results:
-        return pd.DataFrame()
-    df = pd.DataFrame([r[1] for r in results], index=[r[0] for r in results])
-    df.columns = pd.MultiIndex.from_tuples(df.columns, names=['modality', 'feature'])
-    return df
+    rows, labels = [], []
+    for _, r in matched.iterrows():
+        row = {}
+        for name, (key, ckey, col) in mods.items():
+            vals = _profile(mdata.mod[key], ckey, r[col], feats, aggregate)
+            row.update({(name, f): v for f, v in zip(feats, vals)})
+        rows.append(row)
+        labels.append("|".join(str(r[c]) for _, _, c in mods.values()))
+    out = pd.DataFrame(rows, index=labels)
+    out.columns = pd.MultiIndex.from_tuples(out.columns, names=["modality", "feature"])
+    return out

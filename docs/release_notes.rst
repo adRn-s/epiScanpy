@@ -71,14 +71,19 @@ pairing flags are stored in ``mdata.uns["paired"]``.
 
 Added multimodal population-level integration API (4b):
 
-* ``epi.tl.match_populations(rna_adata, atac_adata, meth_adata=None, ...)`` —
-  RNA clusters ↔ ATAC clusters via gene activity (ATAC peaks → gene scores);
-  ATAC clusters ↔ methylation clusters via ``RegionSet.overlap`` (peak ↔ CpG region
-  overlap). Returns a DataFrame with correlation, overlap counts, and ``matched`` flag.
+* ``epi.tl.match_populations(rna_adata, atac_adata, meth_adata=None, gene_activity=...)`` —
+  RNA clusters ↔ ATAC clusters: Pearson r of cluster centroids over shared genes
+  (``gene_activity`` is the AnnData from ``epi.tl.geneactivity``, same cells as
+  ``atac_adata``). ATAC clusters ↔ methylation clusters: Pearson r over overlapping
+  (peak, region) pairs (``RegionSet.overlap``); the most negative r (accessible =
+  hypomethylated) picks the methylation cluster. Returns one row per
+  (RNA, ATAC) cluster pair with correlations, overlap count and a ``matched`` flag.
 
 * ``epi.tl.population_matrix(mdata, pop_map, ...)`` —
   Builds a per-population × multimodal feature matrix from a ``MuData`` and the
-  ``match_populations`` output. Columns are a MultiIndex ``(modality, feature)``
+  matched rows of ``match_populations``. Cells are selected by cluster label per
+  modality. Modalities must share one (gene-level) feature space; ``features``
+  defaults to the shared ``var_names``. Columns are a MultiIndex ``(modality, feature)``
   with aggregated (mean/sum) values per population.
 
 * ``epi.tl.regulatory_elements(pop_matrix, ...)`` —
@@ -86,11 +91,12 @@ Added multimodal population-level integration API (4b):
   RNA↑ + ATAC↑ + meth↓ → ``active``; RNA↓ + ATAC↓ + meth↑ → ``repressed``;
   otherwise ``ambiguous``. Uses z-scores across populations per modality.
 
-* ``epi.tl.tf_support(atac_adata, tf_names, genome, rna_adata=None, meth_adata=None, ...)`` —
-  Three-layer TF hypothesis check: (1) motif enriched in ATAC DA peaks
-  (via ``search_motifs`` + ``motif_enrichment``), (2) TF expressed in RNA,
-  (3) target regions hypomethylated (peak ↔ meth region overlap). Returns
-  per-TF-per-cluster support score (0–3).
+* ``epi.tl.tf_support(atac_adata, tf_names, rna_adata=None, meth_adata=None, ...)`` —
+  Three-layer TF hypothesis check on results of ``search_motifs`` + ``motif_enrichment``
+  (run first on ``atac_adata``): (1) motif enriched (BH p < alpha) in the cluster's
+  DA peaks, (2) TF expressed in the cluster's RNA cells, (3) peaks with the motif
+  overlap methylation regions that are hypomethylated in the cluster's cells.
+  Returns per-TF-per-cluster support score (0–3).
 
 Added a time-course API (4c):
 
