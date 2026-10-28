@@ -24,6 +24,7 @@ from ..tools._comparisons import transfer_obs, imputation
 
 from ..preprocessing._decomposition import tfidf, lsi
 from ..tools._tf_support import tf_support
+from ..tools._motif_methylation import motif_methylation
 from ..preprocessing._decomposition import nmf, fa
 from ..tools._population_matrix import population_matrix
 from ..tools._regulatory import regulatory_elements

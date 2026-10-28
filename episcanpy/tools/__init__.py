@@ -26,6 +26,7 @@ from ..preprocessing._decomposition import nmf, fa
 from ..tools._population_matrix import population_matrix
 from ..tools._regulatory import regulatory_elements
 from ..tools._tf_support import tf_support
+from ..tools._motif_methylation import motif_methylation
 from ..tools._motif_search import get_peak_sequences, search_motifs
 from ..tools._footprinting import footprinting
 from ..tools._enrichment_analysis import motif_enrichment

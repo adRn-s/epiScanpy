@@ -98,6 +98,16 @@ Added multimodal population-level integration API (4b):
   overlap methylation regions that are hypomethylated in the cluster's cells.
   Returns per-TF-per-cluster support score (0–3).
 
+Added motif-methylation association (4d):
+
+* ``epi.tl.motif_methylation(atac_adata, meth_adata, cluster_key=None, min_peaks=10)`` —
+  Per TF (from ``search_motifs``) and methylation cluster, compares mean methylation
+  of peaks with a motif hit against all other peaks (Mann-Whitney U, BH-adjusted).
+  Peak methylation is the mean over overlapping methylation regions
+  (``RegionSet.overlap``). Negative ``delta`` = motif peaks hypomethylated. This is an
+  association test on peak-level data, not single-molecule footprinting; it cannot
+  tell which side (TF binding vs. methylation) is causal.
+
 Added a time-course API (4c):
 
 * ``epi.tl.set_timepoints(adata, time_key, order)`` — stores ``obs[time_key]`` as an
