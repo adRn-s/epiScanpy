@@ -29,7 +29,7 @@ def motif_methylation(
     peaks with or without a hit in a group are skipped. P-values are BH-adjusted over
     all rows returned.
 
-    Returns columns ``tf, group, n_with, n_without, meth_with, meth_without, delta,
+    Returns columns ``tf, motif, group, n_with, n_without, meth_with, meth_without, delta,
     pval, pval_corr_bh``; ``delta = meth_with - meth_without`` (negative: motif peaks
     are hypomethylated), sorted by ``pval``.
     """
@@ -71,6 +71,7 @@ def motif_methylation(
             rows.append(
                 {
                     "tf": m.name,
+                    "motif": m.base_id,
                     "group": g,
                     "n_with": len(a),
                     "n_without": len(b),
@@ -82,7 +83,7 @@ def motif_methylation(
             )
     out = pd.DataFrame(
         rows,
-        columns=["tf", "group", "n_with", "n_without", "meth_with", "meth_without", "delta", "pval"],
+        columns=["tf", "motif", "group", "n_with", "n_without", "meth_with", "meth_without", "delta", "pval"],
     )
     out["pval_corr_bh"] = multipletests(out["pval"], method="fdr_bh")[1] if len(out) else []
     return out.sort_values("pval", kind="stable").reset_index(drop=True)

@@ -168,8 +168,7 @@ class MotifSearcher(multiprocessing.Process):
         self.motif.pseudocounts = self.pseudocounts
 
         # highest possible score for a motif
-        for pos, score in self.motif.pssm.search(self.motif.consensus):
-            max_score = score
+        max_score = self.motif.pssm.max
 
         # determine threshold
         score_distribution = self.motif.pssm.distribution(background=self.bg)

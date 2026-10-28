@@ -101,3 +101,14 @@ def test_errors():
     a.uns.pop("motif_enrichment")
     with pytest.raises(ValueError, match="motif_enrichment"):
         epi.tl.tf_support(a, ["TF1"])
+
+
+def test_tf_name_match_is_case_insensitive():
+    # JASPAR spells SPI1 as "Spi1"; user/RNA symbols differ in case
+    a = _atac()
+    a.uns["motif_search"]["tf_motifs"][0].name = "Tf1"
+    a.uns["motif_enrichment"]["results"]["c1"]["tf_name"] = a.uns["motif_enrichment"]["results"]["c1"]["tf_name"].replace("TF1", "Tf1")
+    rna = _rna()
+    rna.var_names = ["TF1", "TF2", "TF3"]
+    row = epi.tl.tf_support(a, ["TF1"], rna_adata=rna, cluster="c1").iloc[0]
+    assert row["motif_enriched"] and row["tf_expressed"]

@@ -25,6 +25,8 @@ def tf_support(
 ) -> pd.DataFrame:
     """Three independent layers of support for "TF drives this population".
 
+    TF names match case-insensitively (JASPAR spells ``SPI1`` as ``Spi1``).
+
     Needs ``epi.tl.search_motifs`` and ``epi.tl.motif_enrichment`` (which needs
     ``rank_features_groups`` on ATAC peaks) to have run on `atac_adata`; the
     enrichment groups are the clusters tested. RNA and methylation cells are
@@ -55,18 +57,19 @@ def tf_support(
     rows = []
     for cl in clusters:
         for tf in tf_names:
-            idx = [i for i, m in enumerate(motifs) if m.name == tf]
+            idx = [i for i, m in enumerate(motifs) if m.name.lower() == tf.lower()]
             if not idx:
                 raise ValueError(f"TF {tf!r} not among searched motifs")
             df = enrich[cl]
-            hit = df[(df["tf_name"] == tf) & (df["pval_corr_bh"] < alpha)]
+            hit = df[(df["tf_name"].str.lower() == tf.lower()) & (df["pval_corr_bh"] < alpha)]
             enriched = len(hit) > 0
 
             expressed = False
-            if rna_adata is not None and tf in rna_adata.var_names:
+            if rna_adata is not None:
+                cols = np.flatnonzero(rna_adata.var_names.str.lower() == tf.lower())
                 cells = (rna_adata.obs[cluster_key].astype(str) == cl).to_numpy()
-                if cells.any():
-                    expressed = _mean(rna_adata, cells, [rna_adata.var_names.get_loc(tf)]) > 0
+                if len(cols) and cells.any():
+                    expressed = _mean(rna_adata, cells, cols) > 0
 
             hypo = False
             if meth_adata is not None:

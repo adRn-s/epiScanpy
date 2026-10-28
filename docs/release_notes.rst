@@ -98,10 +98,14 @@ Added multimodal population-level integration API (4b):
   overlap methylation regions that are hypomethylated in the cluster's cells.
   Returns per-TF-per-cluster support score (0–3).
 
+Fixed ``epi.tl.search_motifs``: it crashed in every worker (and hung) with Biopython 1.88 / numpy 2,
+because the maximum motif score was found by searching the consensus sequence; it now uses ``pssm.max``.
+``epi.tl.tf_support`` matches TF names case-insensitively (JASPAR: ``Spi1``).
+
 Added motif-methylation association (4d):
 
 * ``epi.tl.motif_methylation(atac_adata, meth_adata, cluster_key=None, min_peaks=10)`` —
-  Per TF (from ``search_motifs``) and methylation cluster, compares mean methylation
+  Per motif (from ``search_motifs``; ``motif`` = JASPAR id, a TF can have several) and methylation cluster, compares mean methylation
   of peaks with a motif hit against all other peaks (Mann-Whitney U, BH-adjusted).
   Peak methylation is the mean over overlapping methylation regions
   (``RegionSet.overlap``). Negative ``delta`` = motif peaks hypomethylated. This is an
