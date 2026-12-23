@@ -79,7 +79,9 @@ Linux and macOS are the supported platforms; the install was tested on Linux. On
 Working on the documentation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Install the optional documentation tools and build the pages::
+Install the optional documentation tools and build the pages. The tutorials need the
+``pandoc`` program as well (for example ``conda install pandoc``, ``brew install pandoc`` or
+``sudo apt install pandoc``)::
 
     uv pip install -e ".[doc]"
     cd docs
