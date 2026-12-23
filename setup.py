@@ -37,7 +37,7 @@ setup(
         leiden=['igraph', 'leidenalg'],
         bbknn=['bbknn'],
         combat=['patsy'],
-        doc=['sphinx', 'sphinx_rtd_theme', 'sphinx_autodoc_typehints', 'scanpydoc'],
+        doc=['sphinx', 'sphinx_rtd_theme', 'sphinx_autodoc_typehints', 'scanpydoc', 'nbsphinx'],
         test=['pytest'],
     ),
     packages=find_packages(),

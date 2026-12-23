@@ -6,6 +6,7 @@ sphinx_rtd_theme>=0.3.1
 sphinx>=2.0.1
 sphinx_autodoc_typehints
 scanpydoc
+nbsphinx
 # same as ../requires.txt, but omitting the c++ packages
 anndata>=0.6.22rc1
 git+https://github.com/theislab/scanpy.git
