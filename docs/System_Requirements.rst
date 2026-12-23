@@ -22,7 +22,7 @@ Python
 with ``anndata`` 0.11.4 (the minimum) and the latest release.
 
 To stay on Python 3.10/3.11, numpy 1 or ``anndata`` 0.10, use the ``legacy_compat`` release
-(see :doc:`installation`).
+(see :doc:`installation`). It does not include the new features.
 
 Python dependencies
 ~~~~~~~~~~~~~~~~~~~

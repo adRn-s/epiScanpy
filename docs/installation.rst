@@ -47,8 +47,7 @@ Create an environment with a supported Python, then install with pip inside it::
     conda activate episcanpy
     pip install "episcanpy @ git+https://github.com/adRn-s/epiScanpy@upcoming"
 
-(The old ``conda install -c annadanese episcanpy`` package is outdated. We have not tested
-this conda route ourselves.)
+(The old ``conda install -c annadanese episcanpy`` package is outdated; do not use it.)
 
 Check that it works
 ~~~~~~~~~~~~~~~~~~~
@@ -91,6 +90,7 @@ Older Python or numpy
 ~~~~~~~~~~~~~~~~~~~~~
 
 If you must stay on Python 3.10/3.11, numpy 1 or anndata 0.10, use the previous line of
-epiScanpy::
+epiScanpy. It does not have the new features described in these docs. Pin the old versions
+yourself, otherwise pip installs the newest numpy and anndata::
 
-    pip install "episcanpy @ git+https://github.com/adRn-s/epiScanpy@legacy_compat"
+    pip install "episcanpy @ git+https://github.com/adRn-s/epiScanpy@legacy_compat" "numpy<2" "anndata<0.11"
