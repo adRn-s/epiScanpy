@@ -99,16 +99,16 @@ The following functions overlap scverse-core `SnapATAC2 <https://snapatac2.scver
    :toctree: .
 
    ct.bld_mtx_fly
-   episcanpy.count_matrix.peak_mtx
-   episcanpy.count_matrix.gene_activity_mtx
-   episcanpy.count_matrix.window_mtx
+   ct.peak_mtx
+   ct.gene_activity_mtx
+   ct.window_mtx
    ct.bld_mtx_bed
    pp.tss_enrichment
    pp.lsi
    tl.kmeans
    tl.geneactivity
-   episcanpy.tools.motif_enrichment
-   episcanpy.tools.search_motifs
+   tl.motif_enrichment
+   tl.search_motifs
 
 
 Imputing missing data (methylation), filtering lowly covered cells or variables, correction for batch effect.
