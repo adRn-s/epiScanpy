@@ -22,6 +22,20 @@ Count Matrices: CT
 Loading data, loading annotations, building count matrices, filtering of lowly covered methylation variables.
 Filtering of lowly covered cells.
 
+Genomic regions and fragments
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Genomic intervals and fragment counting in plain numpy/pandas (no SnapATAC2 needed). :class:`RegionSet` follows BED conventions (0-based, half-open).
+
+.. currentmodule:: episcanpy.api
+
+.. autosummary::
+   :toctree: .
+
+   RegionSet
+   FragmentSet
+   count_features
+
 Building count matrices
 ~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -193,6 +207,39 @@ Tools: TL
    tl.AMI
    tl.homogeneity
    tl.silhouette
+
+Multimodal integration
+~~~~~~~~~~~~~~~~~~~~~~
+
+Relate ATAC, methylation and RNA populations to each other (see the tutorial on paired ATAC and methylation data).
+
+.. autosummary::
+   :toctree: .
+
+   tl.match_populations
+   tl.population_matrix
+   tl.regulatory_elements
+   tl.tf_support
+
+Time course
+~~~~~~~~~~~
+
+Time-point metadata, pseudotime and per-feature trends (see :doc:`../guide/experimental_design`).
+
+.. autosummary::
+   :toctree: .
+
+   tl.set_timepoints
+   tl.pseudotime
+   tl.pseudobulk_trend
+
+Motifs and methylation
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. autosummary::
+   :toctree: .
+
+   tl.motif_methylation
 
 
 

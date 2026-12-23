@@ -3,6 +3,8 @@ from anndata import AnnData
 from .. import read, read_h5ad, read_csv, read_excel, read_hdf, read_loom, read_mtx, read_text, read_umi_tools
 
 from .. import __version__
+from .._regions import RegionSet
+from .._fragments import FragmentSet, count_features
 
 from . import pp
 from . import tl
