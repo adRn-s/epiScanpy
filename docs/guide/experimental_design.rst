@@ -118,6 +118,6 @@ These will be added in future releases as the package evolves.
 
 See Also
 --------
-* :ref:`multidata` - Detailed MultiData API
-* :ref:`preprocessing` - Methylation preprocessing functions
-* :ref:`clustering` - Clustering methods that can use experimental design
+* :doc:`../api/index` - API reference: count matrices (``ct``), including
+  methylation matrices, preprocessing and imputation (``pp``), and tools
+  (``tl``) such as clustering
