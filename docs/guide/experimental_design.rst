@@ -48,23 +48,43 @@ When saving and loading MultiData objects, the pairing flags are preserved.
 Time-course Experiments
 ~~~~~~~~~~~~~~~~~~~~~~~
 For experiments where samples are collected at multiple time points,
-epiScanpy uses standard AnnData conventions:
-
-* Store time point information in ``adata.obs`` using a categorical column
-  (e.g., ``adata.obs['timepoint']``)
-* Use this column for subsetting, grouping, or as a covariate in downstream
-  analysis
-
-Example:
+store the time point of each cell in ``adata.obs`` and tell epiScanpy about
+the order:
 
 .. code-block:: python
 
-   # Assume adata.obs contains a 'timepoint' column with values like
-   # 'day0', 'day1', 'day2', etc.
-   day0_data = adata[adata.obs['timepoint'] == 'day0']
-   day1_data = adata[adata.obs['timepoint'] == 'day1']
+   import episcanpy as epi
+   import scanpy as sc
 
-   # Compare methylation between time points using standard statistical tests
+   # adata.obs['timepoint'] holds values like 'day0', 'day1', 'day2'
+   epi.tl.set_timepoints(adata, "timepoint", order=["day0", "day1", "day2"])
+
+   # Subsetting by time point works as for any AnnData object
+   day0_data = adata[adata.obs["timepoint"] == "day0"]
+
+``epi.tl.set_timepoints`` turns the column into an ordered categorical and
+records the schema in ``adata.uns["timecourse"]``. Two further steps are
+available:
+
+* ``epi.tl.pseudotime`` orders the cells along a diffusion pseudotime. The
+  root is the cell of the earliest time point that is farthest from the last
+  time point. It needs a neighbor graph (``sc.pp.neighbors``) first and
+  raises an error if that graph is split into disconnected parts; in that
+  case increase ``n_neighbors``. The result is stored in
+  ``adata.obs['dpt_pseudotime']``.
+* ``epi.tl.pseudobulk_trend`` cuts the pseudotime into bins, averages the
+  cells in each bin (optionally per ``group_key``, for example per donor)
+  and tests for every feature whether it rises or falls along pseudotime
+  (Spearman correlation, Benjamini-Hochberg adjusted p-values). Methylation
+  fractions stay fractions. The result is a table with ``rho``, ``pval``,
+  ``padj`` and ``delta`` (last bin minus first bin) per feature.
+
+.. code-block:: python
+
+   sc.pp.neighbors(adata)
+   epi.tl.pseudotime(adata)
+   trend = epi.tl.pseudobulk_trend(adata, group_key="donor")
+   trend.sort_values("padj").head()
 
 Batch Effects
 ~~~~~~~~~~~~~
@@ -83,16 +103,16 @@ these experimental designs:
 * :class:`episcanpy.MultiData` for paired multi-omics data
 * Standard AnnData ``obs`` and ``var`` columns for sample and feature metadata
 * Functions to read/write paired data while preserving pairing information
+* ``epi.tl.set_timepoints``, ``epi.tl.pseudotime`` and
+  ``epi.tl.pseudobulk_trend`` for time-course data
 * Basic filtering and preprocessing steps that respect experimental design
 
 Planned Future Work
 -------------------
 The following features are planned but not yet implemented:
 
-* Longitudinal analysis functions for time-course data
 * Specialized statistical tests for paired samples
 * Integrated batch correction workflows
-* Trajectory inference for epigenetic dynamics
 
 These will be added in future releases as the package evolves.
 
