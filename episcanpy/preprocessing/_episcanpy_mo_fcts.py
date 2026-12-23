@@ -33,11 +33,14 @@ def load_gtf_file(input_gtf_file,
     
     Pandas dataframe containing the gtf file
     """
+    # seqname must stay a string: pandas reads it as int64 when every chromosome
+    # is numeric, and then neither chromosomes=['1'] nor the str keys downstream match
     gtf_file = pd.read_csv(input_gtf_file, # input gtf file
-                       sep='\t', # how to separate the columns 
+                       sep='\t', # how to separate the columns
                        names=gtf_column_names, #column names
                        comment=comment, # skip lines starting with #
                        header=None,
+                       dtype={'seqname': str},
                        index_col=False)
     return(gtf_file)
     

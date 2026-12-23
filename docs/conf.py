@@ -58,7 +58,11 @@ extensions = [
     'sphinx.ext.githubpages',
     'sphinx_autodoc_typehints',
     'scanpydoc',
+    'nbsphinx',
 ]
+
+# Notebooks are rendered with the outputs stored in the .ipynb file; never execute them while building.
+nbsphinx_execute = 'never'
 
 # Generate the API documentation when building
 autosummary_generate = True
@@ -123,7 +127,17 @@ language = None
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This patterns also effect to html_static_path and html_extra_path
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+exclude_patterns = [
+    '_build', 'Thumbs.db', '.DS_Store', '**/.ipynb_checkpoints',
+    # older notebooks are linked from the text via nbviewer, not rendered here
+    'tutorials/Buenrostro_PBMC_data_processing.ipynb',
+    'tutorials/Tutorial_building_custom_count_matrices_from_tsv_or_cellranger_outputs.ipynb',
+    'tutorials/processing_enhancers_mCG.ipynb',
+    'tutorials/tutorial_atac_pbmc_5k_nextgem.ipynb',
+    'tutorials/tutorial_build_10x_ct_mtx.ipynb',
+    'tutorials/tutorial_satpathy_et_al.ipynb',
+    'tutorials/snap2anndata',
+]
 
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = 'sphinx'

@@ -1,3 +1,4 @@
+import warnings
 import multiprocessing
 from collections import defaultdict
 
@@ -94,6 +95,12 @@ def background_distribution(adata):
 
 
 def search_motifs(adata, tf_names, release="JASPAR2022", pseudocounts=1, threshold_fpr=1e-5, n_jobs=1):
+    warnings.warn(
+        "epi.tl.search_motifs() overlaps scverse-core SnapATAC2 "
+        "(snapatac2.motif.PyDNAMotifScanner + snapatac2.tl.motif_enrichment, "
+        "https://snapatac2.scverse.org). It remains fully functional.",
+        FutureWarning,
+    )
 
     # fetch motif data
     motifs = fetch_motifs(tf_names=tf_names, release=release)
@@ -161,8 +168,7 @@ class MotifSearcher(multiprocessing.Process):
         self.motif.pseudocounts = self.pseudocounts
 
         # highest possible score for a motif
-        for pos, score in self.motif.pssm.search(self.motif.consensus):
-            max_score = score
+        max_score = self.motif.pssm.max
 
         # determine threshold
         score_distribution = self.motif.pssm.distribution(background=self.bg)

@@ -1,4 +1,13 @@
 .. automodule:: episcanpy
+.. note::
+
+    This documentation reflects the current scope of epiScanpy after the scope realignment (commit efec02d). Active development focuses on:
+    - DNA methylation preprocessing, imputation, and feature extraction (CG/CH context)
+    - Multi-omics sample workflows (paired and unpaired) via `MultiData.to_mudata()`
+    - Experimental design support (aspirational: time-course and batch effect handling)
+    - Advanced ATAC-specific analyses that are incomparable with SnapATAC2 (footprinting, TSS enrichment, gene activity)
+
+    Functions that overlap with scverse-core SnapATAC2 are deprecated and will emit a FutureWarning suggesting the SnapATAC2 equivalent. They remain functional but are not recommended for new projects.
 
 API
 ===
@@ -12,6 +21,20 @@ Count Matrices: CT
 
 Loading data, loading annotations, building count matrices, filtering of lowly covered methylation variables.
 Filtering of lowly covered cells.
+
+Genomic regions and fragments
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Genomic intervals and fragment counting in plain numpy/pandas (no SnapATAC2 needed). :class:`RegionSet` follows BED conventions (0-based, half-open).
+
+.. currentmodule:: episcanpy.api
+
+.. autosummary::
+   :toctree: .
+
+   RegionSet
+   FragmentSet
+   count_features
 
 Building count matrices
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -80,6 +103,27 @@ Functions non -omic specific:
 
 Preprocessing: PP
 -----------------
+
+Deprecated (see SnapATAC2)
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The following functions overlap scverse-core `SnapATAC2 <https://snapatac2.scverse.org>`__ and now emit a ``FutureWarning`` naming the SnapATAC2 equivalent. They remain fully functional.
+
+.. autosummary::
+   :toctree: .
+
+   ct.bld_mtx_fly
+   ct.peak_mtx
+   ct.gene_activity_mtx
+   ct.window_mtx
+   ct.bld_mtx_bed
+   pp.tss_enrichment
+   pp.lsi
+   tl.kmeans
+   tl.geneactivity
+   tl.motif_enrichment
+   tl.search_motifs
+
 
 Imputing missing data (methylation), filtering lowly covered cells or variables, correction for batch effect.
 
@@ -163,6 +207,39 @@ Tools: TL
    tl.AMI
    tl.homogeneity
    tl.silhouette
+
+Multimodal integration
+~~~~~~~~~~~~~~~~~~~~~~
+
+Relate ATAC, methylation and RNA populations to each other (see the tutorial on paired ATAC and methylation data).
+
+.. autosummary::
+   :toctree: .
+
+   tl.match_populations
+   tl.population_matrix
+   tl.regulatory_elements
+   tl.tf_support
+
+Time course
+~~~~~~~~~~~
+
+Time-point metadata, pseudotime and per-feature trends (see :doc:`../guide/experimental_design`).
+
+.. autosummary::
+   :toctree: .
+
+   tl.set_timepoints
+   tl.pseudotime
+   tl.pseudobulk_trend
+
+Motifs and methylation
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. autosummary::
+   :toctree: .
+
+   tl.motif_methylation
 
 
 

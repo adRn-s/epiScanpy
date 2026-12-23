@@ -1,4 +1,5 @@
 .DS_Store
+notes
 docs/_build
 docs/api/episcanpy.api.*.rst
 docs/api/episcanpy.*.rst

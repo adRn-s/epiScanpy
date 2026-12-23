@@ -1,3 +1,4 @@
+import warnings
 import seaborn as sns
 import matplotlib.pyplot as plt
 import numpy as np
@@ -70,6 +71,12 @@ def tss_enrichment(adata,
     Returns:
         None
     """
+    warnings.warn(
+        "epi.pp.tss_enrichment() overlaps scverse-core SnapATAC2 "
+        "(snapatac2.metrics.tsse, https://snapatac2.scverse.org). It remains "
+        "fully functional.",
+        FutureWarning,
+    )
 
     features = get_tss(gtf, source=source, feature="gene", protein_coding_only=True)
 

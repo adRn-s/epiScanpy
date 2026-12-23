@@ -16,6 +16,7 @@ Report issues and access the code on `GitHub <https://github.com/colomemaria/epi
    
    examples
    basic_usage
+   guide/experimental_design
    System_Requirements
    installation
    api/index

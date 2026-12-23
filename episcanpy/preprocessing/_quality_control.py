@@ -8,7 +8,7 @@ import warnings
 from warnings import warn
 
 from scipy.sparse import issparse
-from scipy.stats.stats import pearsonr, spearmanr
+from scipy.stats import pearsonr, spearmanr
 
 from ._nucleosome_signal import nucleosome_signal
 from ._tss_enrichment import tss_enrichment

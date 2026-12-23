@@ -12,6 +12,6 @@ from ..count_matrix._peak_fct import load_peaks, norm_peaks
 import platform
 if platform.system() != "Windows":
     #Note pysam doesn't support Windows
-    from ..count_matrix._bld_atac_mtx import bld_mtx_fly
+    from ..count_matrix._bld_atac_mtx import bld_mtx_fly, peak_mtx, gene_activity_mtx, window_mtx
     from ..count_matrix._bld_atac_mtx_parallel import bld_mtx_bed, bld_mtx_bed_per_chr
     #from ..count_matrix._bld_atac_mtx_parallel import bld_mtx_bed, as build_matrix

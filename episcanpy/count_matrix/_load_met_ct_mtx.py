@@ -28,7 +28,7 @@ def load_met_noimput(matrix_file, path='', save=False):
             matrix.append(line[1:])
             cell_names.append(line[0])
 
-    matrix = np.array(matrix)
+    matrix = np.array(matrix, dtype=float)
     
     if feature_names != []:
         adata = ad.AnnData(matrix, obs=pd.DataFrame(index=cell_names),  var=pd.DataFrame(index=feature_names))

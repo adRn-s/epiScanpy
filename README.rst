@@ -7,6 +7,8 @@ EpiScanpy – Epigenomics single cell analysis in python
 EpiScanpy paper is now accessible on `Nature Communications <https://www.nature.com/articles/s41467-021-25131-3>`__. For more information on how to use the package, more information are available on the `website <https://colomemaria.github.io/episcanpy_doc>`__. 
 
 
+**Scope note:** Several EpiScanpy ATAC functions overlap `SnapATAC2 <https://snapatac2.scverse.org>`__, the scverse-core ATAC-seq toolkit, and now emit a ``FutureWarning`` naming the SnapATAC2 equivalent; they remain fully functional.
+
 .. start-badges
 
 .. list-table::
@@ -14,12 +16,10 @@ EpiScanpy paper is now accessible on `Nature Communications <https://www.nature.
 
     * - Releases
       - | |GitHub release| |GitHub tag| |PyPI|
-    * - Build status via Conda
-      - | |Conda-Linux| 
+    * - Tests
+      - | |Tests|
     * - Python versions
-      - | |py39| |py38| |py37| |py36| |py27| 
-    * - Operating System
-      - | |ubuntu-20.04| |macOS Catalina| |windows-latest|
+      - | |Python versions|
     * - Document status
       - | |Docs|
     * - Github status
@@ -29,24 +29,10 @@ EpiScanpy paper is now accessible on `Nature Communications <https://www.nature.
    :target: https://episcanpy.readthedocs.io/en/latest/
 .. |PyPI| image:: https://img.shields.io/pypi/v/episcanpy.svg
     :target: https://pypi.org/project/episcanpy
-.. |py27| image:: https://github.com/colomemaria/epiScanpy/workflows/py27/badge.svg
-    :target: https://github.com/colomemaria/epiScanpy/
-.. |py36| image:: https://github.com/colomemaria/epiScanpy/workflows/py36/badge.svg
-    :target: https://github.com/colomemaria/epiScanpy/
-.. |py37| image:: https://github.com/colomemaria/epiScanpy/workflows/py37/badge.svg
-    :target: https://github.com/colomemaria/epiScanpy/
-.. |py38| image:: https://github.com/colomemaria/epiScanpy/workflows/py38/badge.svg
-    :target: https://github.com/colomemaria/epiScanpy/
-.. |py39| image:: https://github.com/colomemaria/epiScanpy/workflows/py39/badge.svg
-    :target: https://github.com/colomemaria/epiScanpy/
-.. |ubuntu-20.04| image:: https://github.com/colomemaria/epiScanpy/workflows/ubuntu-20.04/badge.svg
-    :target: https://github.com/colomemaria/epiScanpy/
-.. |macOS Catalina| image:: https://github.com/colomemaria/epiScanpy/workflows/macOS%20Catalina/badge.svg
-    :target: https://github.com/colomemaria/epiScanpy/
-.. |windows-latest| image:: https://github.com/colomemaria/epiScanpy/workflows/windows-latest/badge.svg
-    :target: https://github.com/colomemaria/epiScanpy/
-.. |Conda-Linux| image:: https://github.com/colomemaria/epiScanpy/workflows/Conda-Linux/badge.svg
-    :target: https://github.com/colomemaria/epiScanpy/
+.. |Tests| image:: https://github.com/colomemaria/epiScanpy/actions/workflows/test.yml/badge.svg
+    :target: https://github.com/colomemaria/epiScanpy/actions/workflows/test.yml
+.. |Python versions| image:: https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg
+    :target: https://github.com/colomemaria/epiScanpy/blob/master/docs/installation.rst
 .. |GitHub release| image:: https://img.shields.io/github/release/colomemaria/epiScanpy.svg
    :target: https://GitHub.com/colomemaria/epiScanpy/releases/
 .. |GitHub tag| image:: https://img.shields.io/github/tag/colomemaria/epiScanpy.svg

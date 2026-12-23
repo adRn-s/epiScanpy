@@ -15,7 +15,7 @@
    .. autosummary::
       :toctree: .
    {% for item in attributes %}
-      ~{{ fullname }}.{{ item }}
+      ~{{ objname }}.{{ item }}
    {%- endfor %}
    {% endif %}
    {% endblock %}
@@ -27,8 +27,8 @@
    .. autosummary::
       :toctree: .
    {% for item in methods %}
-      {%- if item != '__init__' %}
-      ~{{ fullname }}.{{ item }}
+      {%- if item not in ['__init__', 'getdoc'] %}
+      ~{{ objname }}.{{ item }}
       {%- endif -%}
    {%- endfor %}
    {% endif %}

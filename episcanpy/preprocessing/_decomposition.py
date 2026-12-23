@@ -40,46 +40,53 @@ def tfidf(adata, norm='l1', layer_tfidf_key='tf-idf'):
     
 def lsi(adata,
         n_components=50,
-        tf_idf_layer='tf-idf',
+        representation='tf-idf',
+        tf_idf_layer=None,
         algorithm='arpack',
         n_iter=10,
         random_state=42):
     """
-    Latent Semantinc Index -- > TF-IDF + TruncatedSVD.
-    scikit-learn implementation
-    
+    Latent Semantic Indexing -- > TF-IDF + TruncatedSVD.
+
     Parameters
     ----------
-    
     adata :
-    
+        Annotated data matrix.
     n_components :
-    
+        Number of components.
+    representation :
+        Input for LSI. Can be 'X' or 'counts' for adata.X,
+        or a layer name. Defaults to 'tf-idf'.
     tf_idf_layer :
-    
-    algorithm : arpack
-    
+        Legacy alias.
+    algorithm :
+        SVD solver.
     n_iter :
-    
+        Iterations.
     random_state :
-    
+        Random state.
     """
-    ## part 1 - TF-IDF
-    if tf_idf_layer=='tf-idf' and (tf_idf_layer not in adata.layers.keys()):
-        #add warning that 'tf-idf' was not computer and is getting computed with norm='L1' now
-        warnings.warn("'tf-idf' layer doesn't exist and is now computed with norm='l1'")
-        tf_idf_layer=None
-        
-    elif tf_idf_layer==None:
-        adata.layers['tf-idf'] = tfidf(adata, norm='l1', layer_tfidf_key='tf-idf')
-        tf_idf_layer='tf-idf'
-    else:
-        svd_model = adata.layers[tf_idf_layer]
+    warnings.warn(
+        "epi.pp.lsi() overlaps scverse-core SnapATAC2 (snapatac2.tl.spectral, "
+        "https://snapatac2.scverse.org). It remains fully functional.",
+        FutureWarning,
+    )
+    if tf_idf_layer is not None:
+        representation = tf_idf_layer
 
-    ## part 2 - decomposition
-    svd_model = TruncatedSVD(n_components=n_components,
-        algorithm=algorithm, n_iter=n_iter, random_state=random_state)
-    adata.obsm['X_lsi'] = svd_model.fit_transform(adata.layers[tf_idf_layer])
+    if representation in ('X', 'counts'):
+        mat = adata.X
+    else:
+        if representation not in adata.layers:
+            if representation == 'tf-idf':
+                warnings.warn("'tf-idf' layer doesn't exist and is now computed with norm='l1'")
+                tfidf(adata, norm='l1', layer_tfidf_key='tf-idf')
+            else:
+                raise ValueError(f"representation {representation!r} is neither 'X'/'counts' nor an existing layer")
+        mat = adata.layers[representation]
+
+    svd_model = TruncatedSVD(n_components=n_components, algorithm=algorithm, n_iter=n_iter, random_state=random_state)
+    adata.obsm['X_lsi'] = svd_model.fit_transform(mat)
 
 
 

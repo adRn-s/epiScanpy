@@ -1,4 +1,4 @@
-anndata>=0.7
+anndata>=0.11.4
 scanpy>=1.7.0
 importlib_metadata>=0.7; python_version < '3.8'
 intervaltree
@@ -13,7 +13,7 @@ networkx
 natsort
 joblib
 numba>=0.50.0
-numpy>=1.21.2
+numpy>=2
 bamnostic>=1.0.12
 umap-learn>=0.3.10
 tqdm
@@ -26,3 +26,5 @@ h5py
 kneed
 biopython
 pyjaspar
+mudata>=0.3.10
+snapatac2>=2.9.0

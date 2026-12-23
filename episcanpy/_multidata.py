@@ -34,6 +34,12 @@ class MultiData():
         
         """
         
+        warnings.warn(
+            "MultiData is deprecated and will be removed; use MultiData.to_mudata() "
+            "or build a mudata.MuData directly.",
+            FutureWarning,
+            stacklevel=2,
+        )
         ## saev the omic labels
         if isinstance(omic_key, list) is False:
             omic_key = [omic_key]
@@ -120,6 +126,33 @@ class MultiData():
             os.mkdir(folder_name) # create the output directory
         
         self._write(folder_name)## write function
+
+    def to_mudata(self):
+        """
+        Convert to a :class:`mudata.MuData` (requires ``mudata``).
+
+        Modalities flagged ``paired=True`` keep their obs names, so cells with
+        the same barcode are the same cell. Modalities flagged ``paired=False``
+        are different cells that only share a sample: their obs names get a
+        ``"<omic_key>:"`` prefix, so identical barcodes cannot be merged by
+        MuData. The pairing flags are stored in ``mdata.uns["paired"]``
+        (``{omic_key: bool}``). Input modalities are not modified.
+        """
+        try:
+            from mudata import MuData
+        except ImportError as e:
+            raise ImportError("MultiData.to_mudata requires `mudata`: pip install mudata") from e
+
+        mods = {}
+        for key, is_paired in zip(self.omic_label, self.paired):
+            adata = self.omic[key]
+            if not is_paired:
+                adata = adata.copy()
+                adata.obs_names = [f"{key}:{n}" for n in adata.obs_names]
+            mods[key] = adata
+        mdata = MuData(mods)
+        mdata.uns["paired"] = dict(zip(self.omic_label, map(bool, self.paired)))
+        return mdata
         
         
     ### add an omic function
@@ -130,6 +163,7 @@ def read_multidata(input_folder):
     """
     read all the files in input_folder and return a multidata_object
     """
+    from . import read_h5ad
     path = input_folder.rstrip('/')+'/'
     # find what is in the folder: 
     filestoload = [f for f in listdir(input_folder) if isfile(join(input_folder, f))]
@@ -148,14 +182,16 @@ def read_multidata(input_folder):
         else:
             csv_files.append(file_name)
             
-    # I need to read the files in order.
-    
-    # read .h5ad --> save in the omic attribute
+    # files are named "<folder>_omic_<key>.h5ad"; match on the keys from omic_keys.csv
+    # (suffix match, so keys ending in "a"/"d"/"h"/"5" or containing "_" survive)
     dict_of_anndata = {}
-    for adata_key in h5ad_files:
-        # there will be a problem if the omic key contains a _ in its name
-        dict_of_anndata[adata_key.rstrip('.h5ad').split('_')[-1]] = ad.read(adata_key)
-        
+    for omic in order_file:
+        suffix = "_omic_" + str(omic) + ".h5ad"
+        matches = [f for f in h5ad_files if f.endswith(suffix)]
+        if len(matches) != 1:
+            raise ValueError(f"expected one file ending in {suffix!r} in {input_folder}, found {len(matches)}")
+        dict_of_anndata[omic] = read_h5ad(matches[0])
+
     # make the multidata object
     multi = MultiData(anndata=[dict_of_anndata[omic] for omic in order_file], omic_key=order_file)
         
@@ -164,7 +200,7 @@ def read_multidata(input_folder):
         if "_paired.csv" in file_name:
             multi.paired = pd.read_csv(file_name, header=None).iloc[0,:].tolist()
         elif "omic_label.csv" in file_name:
-            multi.paired = pd.read_csv(file_name, header=None).iloc[0,:].tolist()
+            multi.omic_label = pd.read_csv(file_name, header=None).iloc[0,:].tolist()
         else:
             multi.uns[file_name] = pd.read_csv(file_name, header=None).iloc[0,:].tolist()
     

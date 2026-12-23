@@ -32,11 +32,25 @@ def filter_df(df, column_name, filter_criteria_list):
     return(df)
 
 
+class BedFeatures(dict):
+    """
+    Features loaded from a BED file: ``{chrom: [[start, end, (name)], ...]}``.
+
+    A plain dict, except that it records that the coordinates are BED
+    (0-based, half-open). Every other loader (GTF/GFF, ``make_windows``) gives
+    1-based closed coordinates, like the positions in allc files. The
+    coordinates themselves are kept as read (``name_features`` and the ATAC
+    code rely on that); ``methylation_level`` reads this flag to count the
+    right cytosines.
+    """
+    bed_coordinates = True
+
+
 def load_features_bed(file_features, chromosomes=HUMAN, path=""):
     """
     load features when input file is bed
     """
-    features_chrom = {}
+    features_chrom = BedFeatures()
     for c in chromosomes:
         features_chrom[c] = []
     with open(path + file_features) as features:
@@ -47,7 +61,7 @@ def load_features_bed(file_features, chromosomes=HUMAN, path=""):
                     features_chrom[line[0][3:]].append([int(line[1]), int(line[2]), line[3]])
                 except:
                     features_chrom[line[0][3:]].append([int(line[1]), int(line[2]) ])
-                         
+
     return(features_chrom)
 
 def load_features_gff(file_features,

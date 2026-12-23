@@ -1,3 +1,4 @@
+import warnings
 import numpy as np
 import pandas as pd
 
@@ -24,6 +25,12 @@ def binary_motif_mtx(adata):
 
 
 def motif_enrichment(adata, alpha=0.05):
+    warnings.warn(
+        "epi.tl.motif_enrichment() overlaps scverse-core SnapATAC2 "
+        "(snapatac2.tl.motif_enrichment, https://snapatac2.scverse.org). It "
+        "remains fully functional.",
+        FutureWarning,
+    )
 
     adata.uns["motif_enrichment"] = {}
     adata.uns["motif_enrichment"]["results"] = defaultdict(list)

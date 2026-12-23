@@ -1,6 +1,16 @@
 Tutorials
 =========
 
+Start here (runs in seconds, no downloads)
+------------------------------------------
+
+These two tutorials use small simulated data with a known answer, so you can see what each step does and check the result. The code works on real data once you change the input files.
+
+.. toctree::
+   :maxdepth: 1
+
+   tutorials/scBS-seq_preprocessing_imputation
+   tutorials/paired_ATAC_methylation_MultiData
 
 ------------
 
